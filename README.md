@@ -10,6 +10,22 @@
 - **会话持久化**：LangGraph `SqliteSaver` Checkpointer 按 `thread_id` 隔离多轮对话历史，支持查询与清空
 - **工程化**：uv 管理依赖、Pydantic 请求校验、unittest 覆盖核心链路（向量排序、文档替换、SSE 协议、历史接口）
 
+## 界面演示
+
+上传食材图片后，Agent 可识别食材并给出菜谱建议：
+
+![水果食材示例](docs/images/fruit-input.jpeg)
+
+![图片识别与菜谱建议](docs/images/image-recipe-response.png)
+
+文字对话和菜谱回复示例：
+
+![对话欢迎界面](docs/images/chat-greeting.png)
+
+![食材文字问答](docs/images/fruit-recipe-text-chat.png)
+
+![菜谱步骤展示](docs/images/recipe-details.png)
+
 ## 架构
 
 ```mermaid
