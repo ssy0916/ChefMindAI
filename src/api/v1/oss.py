@@ -19,8 +19,6 @@ cfg.region = 'cn-beijing'
 # 使用配置好的信息创建OSS客户端
 client = oss.Client(cfg)
 
-# OSS 域名配置
-OSS_ENDPOINT = os.getenv("OSS_ENDPOINT", "oss-cn-beijing.aliyuncs.com")
 OSS_BUCKET = os.getenv("OSS_BUCKET")
 
 
@@ -42,10 +40,14 @@ def chat_endpoint(filename: str):
         key=filename,
         content_type=content_type,
     ), expires=timedelta(seconds=3600))
+    read_result = client.presign(oss.GetObjectRequest(
+        bucket=OSS_BUCKET,
+        key=filename,
+    ), expires=timedelta(seconds=3600))
 
-    # 返回上传 URL 和可访问的图片路径
+    # Keep the bucket private while allowing the model to read the uploaded image.
     return {
         "uploadUrl": pre_result.url.strip('"'),
         "contentType": content_type,
-        "accessUrl": f"https://{OSS_BUCKET}.{OSS_ENDPOINT}/{filename}"
+        "accessUrl": read_result.url.strip('"'),
     }
