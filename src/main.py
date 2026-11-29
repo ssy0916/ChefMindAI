@@ -37,7 +37,7 @@ from api.v1 import chat, knowledge  # noqa: E402
 app.include_router(chat.router, prefix="/api/v1", tags=["对话"])
 app.include_router(knowledge.router, prefix="/api/v1", tags=["知识库"])
 
-# OSS 路由在导入期就会校验凭证，.env 未配置 OSS 密钥时跳过挂载而不是崩溃
+# OSS 配置缺失时只跳过图片上传能力，聊天和知识库路由仍可启动。
 try:
     from api.v1 import oss  # noqa: E402
 
@@ -48,6 +48,7 @@ except Exception as e:
 # 3. 挂载前端资源
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
+    # 将前端资源挂载到根路径，由 StaticFiles 返回页面及静态文件。
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
 
 # 前端 fallback 路由 - 只处理非 API 请求

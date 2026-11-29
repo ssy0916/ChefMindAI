@@ -17,11 +17,13 @@ async def chat_endpoint(request: ChatRequest):
             for content in search_recipes(
                 request.message, request.image_url, request.thread_id
             ):
+                # 每个 SSE 事件用空行结束，前端据此区分流中的消息帧。
                 event = {"type": "token", "content": content}
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
         except Exception:
             logger.exception("Chat stream failed (thread_id=%s)", request.thread_id)
+            # 流开始后无法再更改 HTTP 状态码，因此用 error 事件告知客户端失败。
             error = {"type": "error", "message": "生成失败，请检查模型配置或服务端日志。"}
             yield f"data: {json.dumps(error, ensure_ascii=False)}\n\n"
 

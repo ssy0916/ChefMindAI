@@ -35,6 +35,7 @@ def chat_endpoint(filename: str):
     ext = filename.split(".")[-1].lower() if "." in filename else "jpg"
     content_type = content_type_map.get(ext, "application/octet-stream")
 
+    # 浏览器使用短时签名地址直接上传文件，避免图片内容经过应用服务器中转。
     pre_result = client.presign(oss.PutObjectRequest(
         bucket=OSS_BUCKET,
         key=filename,
@@ -45,7 +46,7 @@ def chat_endpoint(filename: str):
         key=filename,
     ), expires=timedelta(seconds=3600))
 
-    # Keep the bucket private while allowing the model to read the uploaded image.
+    # 桶保持私有；另发一个有时效的读取地址，供模型处理图片。
     return {
         "uploadUrl": pre_result.url.strip('"'),
         "contentType": content_type,

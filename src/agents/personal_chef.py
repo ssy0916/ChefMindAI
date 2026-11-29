@@ -34,6 +34,7 @@ web_search = TavilySearch(max_results=5, topic="general")
 def build_checkpointer() -> SqliteSaver:
     resources_dir = _project_root / "resources"
     resources_dir.mkdir(parents=True, exist_ok=True)
+    # 将 LangGraph 的会话状态保存到本地 SQLite，供 FastAPI 的历史接口复用。
     connection = sqlite3.connect(
         resources_dir / "personal_chef.db", check_same_thread=False
     )
@@ -61,12 +62,14 @@ def _escape_untrusted_citations(value: str) -> str:
 def _format_knowledge_match(match: dict[str, str | float]) -> str:
     source = str(match["source"]).replace("\r", " ").replace("\n", " ")
     content = str(match["content"])
+    # 保留工具提供的来源标记，同时转义文档正文中的同形标记，避免伪造引用。
     return (
         f"[来源: {_escape_untrusted_citations(source)}]\n"
         f"{_escape_untrusted_citations(content)}"
     )
 
 
+# 是否调用此工具由模型结合 system_prompt 和工具描述决定，这里不做关键词路由。
 @tool
 def search_recipe_knowledge(query: str) -> str:
     """Search the recipe and cooking knowledge base for grounded answers."""
@@ -78,10 +81,10 @@ def search_recipe_knowledge(query: str) -> str:
 
 tools = [search_recipe_knowledge, web_search]
 
-# LangGraph Dev manages its own checkpointing for the exported graph.
+# LangGraph Dev 管理导出的 Agent 的持久化，因此该实例不显式绑定 checkpointer。
 agent = create_agent(model=model, tools=tools, system_prompt=system_prompt)
 
-# The FastAPI service uses a local SQLite checkpointer for its chat history API.
+# FastAPI 使用本地 SQLite checkpointer，以支持按 thread_id 读取和清空历史。
 local_agent = create_agent(
     model=model, tools=tools, checkpointer=checkpointer, system_prompt=system_prompt
 )
@@ -99,6 +102,7 @@ def search_recipes(prompt: str, image: str | None, thread_id: str):
             ]
         )
 
+    # 只把模型消息的内容片段交给 API；工具调用事件由 Agent 内部处理。
     for chunk, _ in local_agent.stream(
         input={"messages": [message]},
         config={"configurable": {"thread_id": thread_id}},
@@ -129,6 +133,7 @@ def get_messages(thread_id: str) -> list[dict[str, str | list]]:
     if not messages:
         return []
 
+    # 历史 API 只展示用户和助手消息，不暴露工具调用等内部消息。
     result = []
     for msg in messages:
         if not msg.content:

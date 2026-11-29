@@ -24,6 +24,7 @@ def split_text(text: str, chunk_size: int = 500, overlap: int = 80) -> list[str]
         raise ValueError("chunk_size must be positive and overlap smaller than chunk_size")
 
     chunks = []
+    # 固定字符窗口并保留重叠部分，降低相邻片段边界处丢失上下文的概率。
     step = chunk_size - overlap
     for start in range(0, len(text), step):
         chunk = text[start : start + chunk_size].strip()
@@ -56,6 +57,7 @@ class KnowledgeStore:
 
     def _embedding_client(self) -> EmbeddingClient:
         if self._embeddings is None:
+            # 延迟创建客户端：知识库为空或测试注入替身时，不必初始化远程 Embedding。
             api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
             if not api_key:
                 raise RuntimeError(
@@ -92,6 +94,7 @@ class KnowledgeStore:
         if not chunks:
             raise ValueError("Document content must contain non-whitespace text")
 
+        # 先完成向量化再开启替换事务；Embedding 失败时旧来源数据不会被删除。
         vectors = self._embedding_client().embed_documents(chunks)
         if len(vectors) != len(chunks):
             raise RuntimeError("Embedding provider returned an unexpected number of vectors")
@@ -116,6 +119,7 @@ class KnowledgeStore:
         if not query.strip() or limit <= 0:
             return []
 
+        # 先检查本地数据，空库时直接返回，不发起不必要的远程查询向量请求。
         with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 "SELECT source, content, embedding FROM knowledge_chunks"
@@ -124,6 +128,7 @@ class KnowledgeStore:
             return []
 
         query_vector = self._embedding_client().embed_query(query)
+        # 当前实现对全库逐条计算余弦相似度，再按分数取 Top-K。
         matches = [
             {
                 "source": source,

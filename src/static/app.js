@@ -11,6 +11,7 @@
   const imagePreviewThumb = document.getElementById("image-preview-thumb");
   const removeImageButton = document.getElementById("remove-image");
   const threadIdKey = "lc-course-thread-id";
+  // 同一浏览器标签页复用会话 ID，关闭标签页后 sessionStorage 生命周期结束。
   const threadId = sessionStorage.getItem(threadIdKey) || crypto.randomUUID();
   sessionStorage.setItem(threadIdKey, threadId);
 
@@ -20,6 +21,7 @@
   function contentText(content) {
     if (typeof content === "string") return content;
     if (Array.isArray(content)) {
+      // 历史消息可能是多模态内容；界面只显示其中的文本部分。
       return content
         .map((part) => (typeof part === "string" ? part : part.text || ""))
         .filter(Boolean)
@@ -41,6 +43,7 @@
   }
 
   function handleFrame(frame, assistantMessage) {
+    // 从一个 SSE 帧提取 data 行；帧边界由读取响应流的循环负责拼接。
     const data = frame
       .split("\n")
       .filter((line) => line.startsWith("data:"))
@@ -161,6 +164,7 @@
       while (true) {
         const { value, done } = await reader.read();
         buffer += decoder.decode(value, { stream: !done }).replace(/\r\n/g, "\n");
+        // 网络分块不一定与 SSE 帧边界重合，先缓存，遇到空行再逐帧解析。
         let boundary = buffer.indexOf("\n\n");
         while (boundary !== -1) {
           handleFrame(buffer.slice(0, boundary), assistantMessage);
