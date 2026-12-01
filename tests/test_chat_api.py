@@ -14,9 +14,10 @@ os.environ["KNOWLEDGE_INGEST_API_KEY"] = "test-knowledge-key"
 os.environ["LANGSMITH_TRACING"] = "false"
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
+import main
+from agents import personal_chef
 from api.v1 import chat
 from api.v1 import knowledge
-from agents import personal_chef
 from main import app
 
 
@@ -140,6 +141,30 @@ class ChatApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("食材驱动的菜谱 Agent", response.text)
+
+    def test_startup_imports_missing_example_recipes(self) -> None:
+        with (
+            patch.object(main.knowledge_store, "has_source", return_value=False),
+            patch.object(main.knowledge_store, "ingest", return_value=1) as ingest,
+            TestClient(app),
+        ):
+            pass
+
+        recipes_dir = Path(__file__).resolve().parents[1] / "examples" / "recipes"
+        self.assertEqual(
+            ingest.call_count,
+            len(list(recipes_dir.glob("*.md"))),
+        )
+
+    def test_startup_skips_already_indexed_example_recipes(self) -> None:
+        with (
+            patch.object(main.knowledge_store, "has_source", return_value=True),
+            patch.object(main.knowledge_store, "ingest") as ingest,
+            TestClient(app),
+        ):
+            pass
+
+        ingest.assert_not_called()
 
 
 if __name__ == "__main__":

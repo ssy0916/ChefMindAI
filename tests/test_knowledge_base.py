@@ -2,6 +2,7 @@ import tempfile
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -36,6 +37,15 @@ class KnowledgeBaseTests(unittest.TestCase):
 
         self.assertEqual(chunks, ["abcdefghij", "hijklmnop"])
 
+    def test_dashscope_embeddings_send_text_instead_of_token_ids(self) -> None:
+        with (
+            patch.dict("os.environ", {"DASHSCOPE_API_KEY": "test-key"}, clear=True),
+            patch("services.knowledge_base.OpenAIEmbeddings") as embeddings_factory,
+        ):
+            KnowledgeStore()._embedding_client()
+
+        self.assertFalse(embeddings_factory.call_args.kwargs["check_embedding_ctx_length"])
+
     def test_ingest_and_search_returns_best_vector_match_and_source(self) -> None:
         self.store.ingest("eggs.md", "鸡蛋可以炒制或煮熟。")
         self.store.ingest("beef.md", "牛肉适合炖煮。")
@@ -55,6 +65,11 @@ class KnowledgeBaseTests(unittest.TestCase):
 
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0]["content"], "鸡蛋蒸熟。")
+
+    def test_has_source_reports_ingested_documents(self) -> None:
+        self.assertFalse(self.store.has_source("recipe.md"))
+        self.store.ingest("recipe.md", "鸡蛋炒番茄。")
+        self.assertTrue(self.store.has_source("recipe.md"))
 
     def test_retrieval_evaluation_cases_return_expected_sources_at_rank_one(self) -> None:
         self.store.ingest("eggs.md", "鸡蛋可以炒制或煮熟。")

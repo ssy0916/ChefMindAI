@@ -69,6 +69,7 @@ class KnowledgeStore:
                 base_url=os.getenv("DASHSCOPE_BASE_URL")
                 or os.getenv("OPENAI_BASE_URL")
                 or _default_base_url,
+                check_embedding_ctx_length=False,
             )
         return self._embeddings
 
@@ -114,6 +115,14 @@ class KnowledgeStore:
                 ],
             )
         return len(chunks)
+
+    def has_source(self, source: str) -> bool:
+        with closing(self._connect()) as connection, connection:
+            row = connection.execute(
+                "SELECT 1 FROM knowledge_chunks WHERE source = ? LIMIT 1",
+                (source,),
+            ).fetchone()
+        return row is not None
 
     def search(self, query: str, limit: int = 4) -> list[dict[str, str | float]]:
         if not query.strip() or limit <= 0:

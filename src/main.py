@@ -1,4 +1,7 @@
 import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import AsyncIterator
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -15,10 +18,32 @@ from common.logger import setup_logging, logger
 # 初始化日志配置
 setup_logging()
 
+from services.knowledge_base import knowledge_store  # noqa: E402
+
+
+def _seed_missing_example_recipes() -> None:
+    recipes_dir = Path(_project_root) / "examples" / "recipes"
+    for path in sorted(recipes_dir.glob("*.md")):
+        if knowledge_store.has_source(path.name):
+            continue
+        chunks = knowledge_store.ingest(
+            source=path.name,
+            content=path.read_text(encoding="utf-8"),
+        )
+        logger.info(f"已自动导入示例菜谱 {path.name}（{chunks} 个切片）")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    _seed_missing_example_recipes()
+    yield
+
+
 app = FastAPI(
     title="lc-course Recipe Agent API",
     description="A LangGraph recipe agent with a cited vector knowledge base.",
     version="0.2.0",
+    lifespan=lifespan,
 )
 
 # 1. 配置跨域资源共享 (CORS)

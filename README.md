@@ -84,13 +84,15 @@ OSS_ENDPOINT=oss-cn-beijing.aliyuncs.com
 
 `DASHSCOPE_BASE_URL` 用于聊天模型和 Embeddings；`EMBEDDING_MODEL` 默认为 `text-embedding-v4`。文档向量与会话分别保存在 `resources/recipe_knowledge.db` 和 `resources/personal_chef.db`。`KNOWLEDGE_INGEST_API_KEY` 用于保护知识库导入接口；未配置时该接口返回 503 并保持关闭。`OSS_ENDPOINT` 默认为 `oss-cn-beijing.aliyuncs.com`；OSS 凭证未配置时 OSS 路由不会挂载。
 
-### 3. 导入示例知识库（可选但推荐）
+### 3. 示例知识库
+
+启动 FastAPI 服务时，会自动把 `examples/recipes/` 中尚未导入的示例文档切分、向量化并写入本地知识库；首次自动导入时需要在 `.env` 中配置 `DASHSCOPE_API_KEY`。已导入的文档会跳过，不会在每次启动时重复调用 Embeddings。手动重新导入时，同一来源会被替换。
+
+如需手动重新导入（例如菜谱文件更新后），运行：
 
 ```bash
 uv run python scripts/seed_knowledge.py
 ```
-
-脚本会把 `examples/recipes/` 下的 3 篇示例文档切分、向量化并导入本地知识库。导入后问"番茄炒蛋怎么做"即可看到带来源引用的 RAG 回答；不导入也能聊，Agent 会退化为纯联网搜索。
 
 ### 4. 启动服务
 
