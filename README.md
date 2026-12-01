@@ -26,6 +26,18 @@
 
 ![菜谱步骤展示](docs/images/recipe-details.png)
 
+知识库内容和能力介绍：
+
+![知识库内容范围](docs/images/knowledge-base-overview.png)
+
+![知识库可提供的帮助](docs/images/knowledge-base-capabilities.png)
+
+菜谱检索回答会标注来源，并总结烹饪要点：
+
+![带来源引用的菜谱回答](docs/images/recipe-answer-citation.png)
+
+![菜谱烹饪要点总结](docs/images/recipe-answer-summary.png)
+
 ## 架构
 
 ```mermaid
