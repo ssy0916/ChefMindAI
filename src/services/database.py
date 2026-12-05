@@ -21,7 +21,7 @@ from sqlalchemy import (
     event,
     text,
 )
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.types import TypeDecorator
 
 project_root = Path(__file__).resolve().parents[2]
@@ -156,6 +156,17 @@ def get_engine(database_url: str | None = None) -> Engine:
         url = url.replace("postgres://", "postgresql+psycopg://", 1)
     elif url.startswith("postgresql://"):
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+    if url.startswith("sqlite"):
+        sqlite_path = make_url(url).database
+        if (
+            sqlite_path
+            and sqlite_path != ":memory:"
+            and not sqlite_path.startswith("file:")
+        ):
+            Path(sqlite_path).expanduser().resolve().parent.mkdir(
+                parents=True, exist_ok=True
+            )
 
     engine = create_engine(
         url,
