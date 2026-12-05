@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 import alibabacloud_oss_v2 as oss
 import os
 from datetime import timedelta
+
+from services.auth import get_current_user
 
 router = APIRouter()
 
@@ -23,7 +25,19 @@ OSS_BUCKET = os.getenv("OSS_BUCKET")
 
 
 @router.get("/oss/presign")
-def chat_endpoint(filename: str):
+def chat_endpoint(filename: str, user: dict[str, object] = Depends(get_current_user)):
+    expected_prefix = f"users/{user['id']}/uploads/"
+    object_name = filename.removeprefix(expected_prefix)
+    if (
+        not filename.startswith(expected_prefix)
+        or not object_name
+        or "/" in object_name
+        or ".." in object_name
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Upload keys must be scoped to the authenticated user.",
+        )
     # 根据文件扩展名判断 Content-Type
     content_type_map = {
         "jpg": "image/jpeg",

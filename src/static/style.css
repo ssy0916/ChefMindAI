@@ -45,8 +45,38 @@ body {
 .subtitle { margin-top: 7px; font-size: 13px; color: #a1a1a1; }
 .docs-link { color: #d4d4d4; font-size: 13px; white-space: nowrap; }
 
+.workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.workspace[hidden], .auth-panel[hidden] { display: none; }
+.auth-panel { width: min(100% - 32px, 420px); margin: auto; padding: 28px 0; }
+.auth-panel h2 { font-size: 22px; }
+.auth-panel > p { margin: 8px 0 22px; color: #a1a1a1; font-size: 13px; }
+.auth-panel form { display: flex; flex-direction: column; gap: 10px; }
+.auth-panel label, .knowledge-toolbar label { color: #bdbdbd; font-size: 13px; }
+.auth-panel input, .knowledge-toolbar select {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0d0d0d;
+  color: var(--fg);
+  font: inherit;
+}
+.auth-actions { display: flex; gap: 9px; margin-top: 8px; }
+#auth-status { min-height: 18px; color: #fca5a5; font-size: 12px; }
+.knowledge-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.knowledge-toolbar select { min-width: 150px; flex: 1; }
+.knowledge-toolbar #document-status { color: #a1a1a1; font-size: 12px; }
+
 .messages {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -88,6 +118,8 @@ body {
 @media (max-width: 600px) {
   .chat-app { width: 100%; height: 100dvh; min-height: 480px; margin: 0; border: 0; border-radius: 0; }
   .chat-header { padding: 22px 18px 18px; align-items: flex-start; }
+  .knowledge-toolbar { padding: 10px 12px; gap: 6px; }
+  .knowledge-toolbar .secondary-button { padding: 0 9px; }
   .messages { padding: 20px 16px; }
   .composer { padding: 14px 16px max(14px, env(safe-area-inset-bottom)); }
   .composer-actions { align-items: flex-end; }

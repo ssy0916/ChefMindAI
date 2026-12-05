@@ -40,9 +40,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="lc-course Recipe Agent API",
-    description="A LangGraph recipe agent with a cited vector knowledge base.",
-    version="0.2.0",
+    title="ChefMind AI",
+    description="A multi-user RAG and Agent knowledge platform.",
+    version="0.3.0",
     lifespan=lifespan,
 )
 
@@ -57,8 +57,9 @@ app.add_middleware(
 )
 
 # 2. 挂载路由
-from api.v1 import chat, knowledge  # noqa: E402
+from api.v1 import auth, chat, knowledge  # noqa: E402
 
+app.include_router(auth.router, prefix="/api/v1", tags=["认证与知识库"])
 app.include_router(chat.router, prefix="/api/v1", tags=["对话"])
 app.include_router(knowledge.router, prefix="/api/v1", tags=["知识库"])
 

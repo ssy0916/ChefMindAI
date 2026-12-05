@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chefmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-chefmind}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chefmind} -d ${POSTGRES_DB:-chefmind}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-chefmind}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-chefmind}
+      UPLOAD_DIR: /app/resources/uploads
+    ports:
+      - "${APP_PORT:-8001}:8001"
+    volumes:
+      - chef_uploads:/app/resources/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  document-worker:
+    build: .
+    command: ["uv", "run", "python", "scripts/document_worker.py"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-chefmind}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-chefmind}
+      UPLOAD_DIR: /app/resources/uploads
+    volumes:
+      - chef_uploads:/app/resources/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  chef_uploads:

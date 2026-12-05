@@ -2,13 +2,14 @@ import logging
 import os
 import re
 import sqlite3
+from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from langchain.messages import AIMessage, AIMessageChunk, HumanMessage
-from langchain.tools import tool
+from langchain.tools import ToolRuntime, tool
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.sqlite import SqliteSaver
 
@@ -44,6 +45,13 @@ def build_checkpointer() -> SqliteSaver:
 
 
 checkpointer = build_checkpointer()
+
+
+@dataclass(frozen=True)
+class AgentContext:
+    knowledge_base_id: int = 1
+
+
 system_prompt = """
 你是一名私人厨师。先根据用户的食材清单或图片理解需求，再按需调用工具。
 涉及菜谱知识、食材搭配或烹饪方法时，优先查询 search_recipe_knowledge；
@@ -71,9 +79,18 @@ def _format_knowledge_match(match: dict[str, str | float]) -> str:
 
 # 是否调用此工具由模型结合 system_prompt 和工具描述决定，这里不做关键词路由。
 @tool
-def search_recipe_knowledge(query: str) -> str:
+def search_recipe_knowledge(
+    query: str, runtime: ToolRuntime[AgentContext]
+) -> str:
     """Search the recipe and cooking knowledge base for grounded answers."""
-    matches = knowledge_store.search(query)
+    knowledge_base_id = runtime.context.knowledge_base_id
+    strategy = os.getenv("RETRIEVAL_STRATEGY", "hybrid")
+    matches = knowledge_store.search(
+        query,
+        knowledge_base_id=knowledge_base_id,
+        strategy=strategy,
+        rerank=os.getenv("RERANKER_ENABLED", "false").lower() == "true",
+    )
     if not matches:
         return "知识库中没有找到相关内容；不要虚构知识库来源，可以继续使用联网搜索。"
     return "\n\n".join(_format_knowledge_match(match) for match in matches)
@@ -82,15 +99,29 @@ def search_recipe_knowledge(query: str) -> str:
 tools = [search_recipe_knowledge, web_search]
 
 # LangGraph Dev 管理导出的 Agent 的持久化，因此该实例不显式绑定 checkpointer。
-agent = create_agent(model=model, tools=tools, system_prompt=system_prompt)
+agent = create_agent(
+    model=model,
+    tools=tools,
+    system_prompt=system_prompt,
+    context_schema=AgentContext,
+)
 
 # FastAPI 使用本地 SQLite checkpointer，以支持按 thread_id 读取和清空历史。
 local_agent = create_agent(
-    model=model, tools=tools, checkpointer=checkpointer, system_prompt=system_prompt
+    model=model,
+    tools=tools,
+    checkpointer=checkpointer,
+    system_prompt=system_prompt,
+    context_schema=AgentContext,
 )
 
 
-def search_recipes(prompt: str, image: str | None, thread_id: str):
+def search_recipes(
+    prompt: str,
+    image: str | None,
+    thread_id: str,
+    knowledge_base_id: int,
+):
     logger.info("Recipe chat request received (thread_id=%s)", thread_id)
     if not image or not image.strip():
         message = HumanMessage(content=prompt)
@@ -106,6 +137,7 @@ def search_recipes(prompt: str, image: str | None, thread_id: str):
     for chunk, _ in local_agent.stream(
         input={"messages": [message]},
         config={"configurable": {"thread_id": thread_id}},
+        context=AgentContext(knowledge_base_id=knowledge_base_id),
         stream_mode="messages",
     ):
         if isinstance(chunk, AIMessageChunk) and chunk.content:
@@ -147,7 +179,12 @@ def get_messages(thread_id: str) -> list[dict[str, str | list]]:
     return result
 def main() -> None:
     prompt = input("请输入食材清单: ").strip()
-    for chunk in search_recipes(prompt, None, thread_id="cli-demo"):
+    for chunk in search_recipes(
+        prompt,
+        None,
+        thread_id="cli-demo",
+        knowledge_base_id=knowledge_store.default_knowledge_base_id,
+    ):
         print(chunk, end="", flush=True)
     print()
 

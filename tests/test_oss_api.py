@@ -25,13 +25,21 @@ class OssApiTests(unittest.TestCase):
                 SimpleNamespace(url=f'"{read_url}"'),
             ],
         ) as presign:
-            response = oss_api.chat_endpoint("uploads/photo.jpg")
+            response = oss_api.chat_endpoint("users/1/uploads/photo.jpg", {"id": 1})
 
         self.assertEqual(response["uploadUrl"], upload_url)
         self.assertEqual(response["accessUrl"], read_url)
         self.assertIsInstance(
             presign.call_args_list[1].args[0], oss_api.oss.GetObjectRequest
         )
+
+    def test_presign_rejects_keys_outside_user_scope(self) -> None:
+        from fastapi import HTTPException
+
+        with self.assertRaises(HTTPException) as error:
+            oss_api.chat_endpoint("users/2/uploads/photo.jpg", {"id": 1})
+
+        self.assertEqual(error.exception.status_code, 403)
 
 
 if __name__ == "__main__":

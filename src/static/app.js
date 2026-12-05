@@ -10,18 +10,37 @@
   const imagePreview = document.getElementById("image-preview");
   const imagePreviewThumb = document.getElementById("image-preview-thumb");
   const removeImageButton = document.getElementById("remove-image");
-  const threadIdKey = "lc-course-thread-id";
-  // 同一浏览器标签页复用会话 ID，关闭标签页后 sessionStorage 生命周期结束。
-  const threadId = sessionStorage.getItem(threadIdKey) || crypto.randomUUID();
-  sessionStorage.setItem(threadIdKey, threadId);
+  const authPanel = document.getElementById("auth-panel");
+  const authForm = document.getElementById("auth-form");
+  const authEmail = document.getElementById("auth-email");
+  const authPassword = document.getElementById("auth-password");
+  const authStatus = document.getElementById("auth-status");
+  const registerButton = document.getElementById("register-button");
+  const workspace = document.getElementById("workspace");
+  const knowledgeBaseSelect = document.getElementById("knowledge-base");
+  const createKnowledgeBaseButton = document.getElementById("create-knowledge-base");
+  const documentInput = document.getElementById("document-input");
+  const documentButton = document.getElementById("document-button");
+  const documentStatus = document.getElementById("document-status");
+  const logoutButton = document.getElementById("logout-button");
+  const tokenKey = "chefmind-access-token";
+  const knowledgeBaseKey = "chefmind-knowledge-base-id";
 
-  // 已上传到 OSS、等待随下一条消息发送的图片地址
+  let accessToken = localStorage.getItem(tokenKey);
+  let currentUser = null;
+  let knowledgeBaseId = null;
+  let threadId = null;
   let pendingImageUrl = null;
+
+  function apiFetch(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+    return fetch(url, { ...options, headers });
+  }
 
   function contentText(content) {
     if (typeof content === "string") return content;
     if (Array.isArray(content)) {
-      // 历史消息可能是多模态内容；界面只显示其中的文本部分。
       return content
         .map((part) => (typeof part === "string" ? part : part.text || ""))
         .filter(Boolean)
@@ -35,15 +54,26 @@
     if (welcome) welcome.remove();
     const article = document.createElement("article");
     article.className = `message ${role}`;
-    article.setAttribute("aria-label", role === "user" ? "你" : "菜谱助手");
+    article.setAttribute("aria-label", role === "user" ? "你" : "ChefMind AI");
     article.textContent = contentText(content);
     messages.appendChild(article);
     messages.scrollTop = messages.scrollHeight;
     return article;
   }
 
+  function showWelcome() {
+    messages.replaceChildren();
+    const welcome = document.createElement("div");
+    const greeting = document.createElement("strong");
+    const prompt = document.createElement("span");
+    welcome.className = "welcome";
+    greeting.textContent = "你好，我是 ChefMind AI。";
+    prompt.textContent = "试试问：“鸡蛋和番茄可以做什么？怎么做？”";
+    welcome.append(greeting, prompt);
+    messages.appendChild(welcome);
+  }
+
   function handleFrame(frame, assistantMessage) {
-    // 从一个 SSE 帧提取 data 行；帧边界由读取响应流的循环负责拼接。
     const data = frame
       .split("\n")
       .filter((line) => line.startsWith("data:"))
@@ -60,21 +90,161 @@
     }
   }
 
+  function startThread() {
+    const key = `chefmind-thread-${currentUser.id}-${knowledgeBaseId}`;
+    threadId = sessionStorage.getItem(key) || crypto.randomUUID();
+    sessionStorage.setItem(key, threadId);
+  }
+
   async function loadHistory() {
+    if (!threadId) return;
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/v1/chat/messages?thread_id=${encodeURIComponent(threadId)}`
       );
       if (!response.ok) throw new Error(`加载历史失败 (${response.status})`);
       const result = await response.json();
-      if (result.messages.length) {
-        messages.replaceChildren();
-        result.messages.forEach((item) => addMessage(item.role, item.content));
-      }
+      showWelcome();
+      result.messages.forEach((item) => addMessage(item.role, item.content));
     } catch (error) {
       status.textContent = error.message;
     }
   }
+
+  async function loadKnowledgeBases(preferredId) {
+    const response = await apiFetch("/api/v1/knowledge/bases");
+    if (!response.ok) throw new Error(`加载知识库失败 (${response.status})`);
+    const result = await response.json();
+    const bases = result.knowledge_bases;
+    if (!bases.length) throw new Error("请先创建或加入一个知识库。");
+
+    const storedId = localStorage.getItem(knowledgeBaseKey);
+    const selected =
+      bases.find((base) => String(base.id) === String(preferredId)) ||
+      bases.find((base) => String(base.id) === String(storedId)) ||
+      bases.find((base) => base.role === "owner") ||
+      bases[0];
+    knowledgeBaseSelect.replaceChildren();
+    for (const base of bases) {
+      const option = document.createElement("option");
+      option.value = base.id;
+      option.textContent = base.name;
+      knowledgeBaseSelect.appendChild(option);
+    }
+    knowledgeBaseId = Number(selected.id);
+    knowledgeBaseSelect.value = String(knowledgeBaseId);
+    localStorage.setItem(knowledgeBaseKey, String(knowledgeBaseId));
+  }
+
+  async function enterWorkspace(user, preferredKnowledgeBaseId) {
+    currentUser = user;
+    await loadKnowledgeBases(preferredKnowledgeBaseId);
+    authPanel.hidden = true;
+    workspace.hidden = false;
+    startThread();
+    await loadHistory();
+  }
+
+  async function authenticate(path) {
+    authStatus.textContent = "";
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: authEmail.value,
+        password: authPassword.value,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || `请求失败 (${response.status})`);
+    accessToken = result.access_token;
+    currentUser = result.user;
+    localStorage.setItem(tokenKey, accessToken);
+    await enterWorkspace(currentUser, result.default_knowledge_base_id);
+  }
+
+  authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      await authenticate("/api/v1/auth/login");
+    } catch (error) {
+      authStatus.textContent = error.message;
+    }
+  });
+
+  registerButton.addEventListener("click", async () => {
+    try {
+      await authenticate("/api/v1/auth/register");
+    } catch (error) {
+      authStatus.textContent = error.message;
+    }
+  });
+
+  knowledgeBaseSelect.addEventListener("change", async () => {
+    knowledgeBaseId = Number(knowledgeBaseSelect.value);
+    localStorage.setItem(knowledgeBaseKey, String(knowledgeBaseId));
+    startThread();
+    await loadHistory();
+  });
+
+  createKnowledgeBaseButton.addEventListener("click", async () => {
+    const name = window.prompt("知识库名称");
+    if (!name || !name.trim()) return;
+    try {
+      const response = await apiFetch("/api/v1/knowledge/bases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "创建知识库失败");
+      await loadKnowledgeBases(result.id);
+      startThread();
+      await loadHistory();
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+
+  documentButton.addEventListener("click", () => documentInput.click());
+  documentInput.addEventListener("change", async () => {
+    const file = documentInput.files && documentInput.files[0];
+    documentInput.value = "";
+    if (!file) return;
+    const body = new FormData();
+    body.append("file", file);
+    documentButton.disabled = true;
+    documentStatus.textContent = "正在提交导入任务…";
+    try {
+      const response = await apiFetch(
+        `/api/v1/knowledge/bases/${knowledgeBaseId}/documents`,
+        { method: "POST", body }
+      );
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "提交导入失败");
+      documentStatus.textContent = `正在解析：${result.source}`;
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        const statusResponse = await apiFetch(
+          `/api/v1/knowledge/documents/${encodeURIComponent(result.document_id)}`
+        );
+        if (!statusResponse.ok) throw new Error("查询导入状态失败");
+        const document = await statusResponse.json();
+        if (document.status === "completed") {
+          documentStatus.textContent = `导入完成：${document.source}`;
+          break;
+        }
+        if (document.status === "failed") {
+          throw new Error(document.error || "文档解析失败");
+        }
+        documentStatus.textContent = `文档状态：${document.status}`;
+      }
+    } catch (error) {
+      documentStatus.textContent = error.message;
+    } finally {
+      documentButton.disabled = false;
+    }
+  });
 
   function fileExtension(name) {
     const dot = name.lastIndexOf(".");
@@ -82,18 +252,15 @@
   }
 
   async function uploadToOss(file) {
-    // 用随机 key 直传，避免同名文件互相覆盖
-    const key = `uploads/${crypto.randomUUID()}.${fileExtension(file.name)}`;
-    const presignResponse = await fetch(
+    const key = `users/${currentUser.id}/uploads/${crypto.randomUUID()}.${fileExtension(file.name)}`;
+    const presignResponse = await apiFetch(
       `/api/v1/oss/presign?filename=${encodeURIComponent(key)}`
     );
     if (!presignResponse.ok)
       throw new Error(`获取上传签名失败 (${presignResponse.status})`);
     const { uploadUrl, contentType, accessUrl } = await presignResponse.json();
-
     const uploadResponse = await fetch(uploadUrl, {
       method: "PUT",
-      // Content-Type 必须与签名时一致，否则 OSS 会拒绝这次上传
       headers: { "Content-Type": contentType },
       body: file,
     });
@@ -103,7 +270,6 @@
   }
 
   imageButton.addEventListener("click", () => imageInput.click());
-
   imageInput.addEventListener("change", async () => {
     const file = imageInput.files && imageInput.files[0];
     imageInput.value = "";
@@ -150,10 +316,15 @@
     status.textContent = "正在思考…";
 
     try {
-      const response = await fetch("/api/v1/chat/stream", {
+      const response = await apiFetch("/api/v1/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, image_url: imageUrl, thread_id: threadId }),
+        body: JSON.stringify({
+          message,
+          image_url: imageUrl,
+          thread_id: threadId,
+          knowledge_base_id: knowledgeBaseId,
+        }),
       });
       if (!response.ok) throw new Error(`请求失败 (${response.status})`);
       if (!response.body) throw new Error("浏览器不支持读取流式响应。");
@@ -164,7 +335,6 @@
       while (true) {
         const { value, done } = await reader.read();
         buffer += decoder.decode(value, { stream: !done }).replace(/\r\n/g, "\n");
-        // 网络分块不一定与 SSE 帧边界重合，先缓存，遇到空行再逐帧解析。
         let boundary = buffer.indexOf("\n\n");
         while (boundary !== -1) {
           handleFrame(buffer.slice(0, boundary), assistantMessage);
@@ -188,20 +358,12 @@
   clearButton.addEventListener("click", async () => {
     clearButton.disabled = true;
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/v1/chat/messages?thread_id=${encodeURIComponent(threadId)}`,
         { method: "DELETE" }
       );
       if (!response.ok) throw new Error(`清空失败 (${response.status})`);
-      messages.replaceChildren();
-      const welcome = document.createElement("div");
-      const greeting = document.createElement("strong");
-      const prompt = document.createElement("span");
-      welcome.className = "welcome";
-      greeting.textContent = "你好，我是你的菜谱助手。";
-      prompt.textContent = "试试问：“鸡蛋和番茄可以做什么？怎么做？”";
-      welcome.append(greeting, prompt);
-      messages.appendChild(welcome);
+      showWelcome();
       status.textContent = "对话记录已清空";
     } catch (error) {
       status.textContent = error.message;
@@ -210,5 +372,29 @@
     }
   });
 
-  loadHistory();
+  logoutButton.addEventListener("click", () => {
+    localStorage.removeItem(tokenKey);
+    accessToken = null;
+    currentUser = null;
+    knowledgeBaseId = null;
+    threadId = null;
+    workspace.hidden = true;
+    authPanel.hidden = false;
+    showWelcome();
+  });
+
+  async function restoreSession() {
+    if (!accessToken) return;
+    try {
+      const response = await apiFetch("/api/v1/auth/me");
+      if (!response.ok) throw new Error("Your session has expired.");
+      const user = await response.json();
+      await enterWorkspace(user, localStorage.getItem(knowledgeBaseKey));
+    } catch {
+      localStorage.removeItem(tokenKey);
+      accessToken = null;
+    }
+  }
+
+  restoreSession();
 })();
