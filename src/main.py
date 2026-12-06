@@ -18,6 +18,7 @@ from common.logger import setup_logging, logger
 # 初始化日志配置
 setup_logging()
 
+from services.auth import ensure_default_account  # noqa: E402
 from services.knowledge_base import knowledge_store  # noqa: E402
 
 
@@ -35,6 +36,7 @@ def _seed_missing_example_recipes() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    ensure_default_account()
     _seed_missing_example_recipes()
     yield
 

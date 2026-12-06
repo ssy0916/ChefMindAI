@@ -47,6 +47,20 @@ flowchart LR
 
 ![知识库介绍](docs/images/knowledge-base-overview.png)
 
+### 应用与 API 截图
+
+![登录页面（密码已隐藏）](docs/images/app-login.png)
+
+![ChefMind AI 知识库对话](docs/images/app-chat-knowledge.png)
+
+![知识库使用说明](docs/images/app-chat-guide.png)
+
+![图片食材识别与菜谱回答](docs/images/app-image-recipe.png)
+
+![认证与知识库 API](docs/images/api-auth-knowledge.png)
+
+![知识库文档与上传 API](docs/images/api-documents.png)
+
 ## 环境与启动
 
 需要 Python 3.13+、[uv](https://docs.astral.sh/uv/)。Docker Compose 用于启动 PostgreSQL；仅本地测试时可省略 `DATABASE_URL`，项目会使用 SQLite。
@@ -67,6 +81,8 @@ TAVILY_API_KEY=你的Tavily密钥
 EMBEDDING_MODEL=text-embedding-v4
 EMBEDDING_DIMENSIONS=1024
 JWT_SECRET_KEY=至少32个字符的随机强密钥
+DEFAULT_ACCOUNT_USERNAME=kitchen
+DEFAULT_ACCOUNT_PASSWORD=请在本机设置演示密码
 POSTGRES_PASSWORD=本地数据库强密码
 POSTGRES_USER=chefmind
 POSTGRES_DB=chefmind
@@ -91,7 +107,7 @@ RERANKER_MODEL=BAAI/bge-reranker-v2-m3
 docker compose up --build -d
 ```
 
-打开 `http://localhost:8001` 注册账号；`http://localhost:8001/docs` 查看 API。Docker Compose 会启动 PostgreSQL、FastAPI 和独立文档 Worker。服务使用的向量维度必须与 Embedding 模型实际输出相同；默认配置为 1024。
+设置 `DEFAULT_ACCOUNT_USERNAME` 和 `DEFAULT_ACCOUNT_PASSWORD` 后，应用会在首次启动时创建演示账号，并在登录页面显示配置的凭据；不需要演示账号时可将这两个变量留空。请勿在公开部署中启用或复用演示账号密码，也不要提交 `.env`。打开 `http://localhost:8001` 登录，`http://localhost:8001/docs` 查看 API。Docker Compose 会启动 PostgreSQL、FastAPI 和独立文档 Worker；启动前请确保 `.env` 中已设置 `POSTGRES_PASSWORD`。服务使用的向量维度必须与 Embedding 模型实际输出相同；默认配置为 1024。
 
 若只使用本地 SQLite：
 

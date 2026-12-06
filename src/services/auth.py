@@ -98,6 +98,37 @@ def register_user(email: str, password: str) -> dict[str, Any]:
         raise
 
 
+def get_default_account_credentials() -> dict[str, str] | None:
+    username = os.getenv("DEFAULT_ACCOUNT_USERNAME", "").strip()
+    password = os.getenv("DEFAULT_ACCOUNT_PASSWORD", "")
+    if not username and not password:
+        return None
+    if not username or not password:
+        raise RuntimeError(
+            "Set both DEFAULT_ACCOUNT_USERNAME and DEFAULT_ACCOUNT_PASSWORD."
+        )
+    return {"username": username, "password": password}
+
+
+def ensure_default_account() -> None:
+    credentials = get_default_account_credentials()
+    if credentials is None:
+        return
+    username = credentials["username"]
+    with get_engine().connect() as connection:
+        existing = connection.execute(
+            select(users.c.id).where(users.c.email == username)
+        ).first()
+    if existing is not None:
+        return
+
+    try:
+        register_user(username, credentials["password"])
+    except HTTPException as error:
+        if error.status_code != status.HTTP_409_CONFLICT:
+            raise
+
+
 def authenticate_user(email: str, password: str) -> dict[str, Any]:
     normalized_email = email.strip().lower()
     with get_engine().connect() as connection:

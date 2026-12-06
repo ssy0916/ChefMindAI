@@ -12,12 +12,21 @@ from services.auth import (
     authenticate_user,
     create_access_token,
     get_current_user,
+    get_default_account_credentials,
     list_user_knowledge_bases,
     register_user,
 )
 from services.database import get_engine, knowledge_bases, knowledge_base_members
 
 router = APIRouter()
+
+
+@router.get("/auth/default-account")
+def default_account() -> dict[str, object]:
+    credentials = get_default_account_credentials()
+    if credentials is None:
+        return {"enabled": False}
+    return {"enabled": True, **credentials}
 
 
 @router.post("/auth/register", status_code=status.HTTP_201_CREATED)

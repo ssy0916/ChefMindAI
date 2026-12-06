@@ -50,6 +50,9 @@ body {
 .auth-panel { width: min(100% - 32px, 420px); margin: auto; padding: 28px 0; }
 .auth-panel h2 { font-size: 22px; }
 .auth-panel > p { margin: 8px 0 22px; color: #a1a1a1; font-size: 13px; }
+.auth-panel > .demo-credentials { margin: -8px 0 20px; color: #fff; font-size: 14px; }
+.demo-credentials strong { color: #fff; }
+.demo-credentials[hidden] { display: none; }
 .auth-panel form { display: flex; flex-direction: column; gap: 10px; }
 .auth-panel label, .knowledge-toolbar label { color: #bdbdbd; font-size: 13px; }
 .auth-panel input, .knowledge-toolbar select {

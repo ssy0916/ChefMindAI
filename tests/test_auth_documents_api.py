@@ -7,6 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 os.environ.setdefault(
@@ -18,7 +20,8 @@ os.environ.setdefault("TAVILY_API_KEY", "test-tavily-key")
 os.environ.setdefault("KNOWLEDGE_INGEST_API_KEY", "test-knowledge-key")
 
 from main import app
-from services.auth import create_access_token, register_user
+from services.auth import create_access_token, ensure_default_account, register_user
+from services.database import initialize_database
 
 
 class AuthAndDocumentApiTests(unittest.TestCase):
@@ -54,6 +57,58 @@ class AuthAndDocumentApiTests(unittest.TestCase):
             headers={"Authorization": f"Bearer {result['access_token']}"},
         )
         self.assertEqual(me.json()["email"], email)
+
+    def test_default_account_is_seeded_once_and_can_log_in(self) -> None:
+        engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        initialize_database(engine)
+        username = "demo-kitchen-test"
+        password = "test-only-password"
+
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "DEFAULT_ACCOUNT_USERNAME": username,
+                    "DEFAULT_ACCOUNT_PASSWORD": password,
+                },
+            ),
+            patch("services.auth.get_engine", return_value=engine),
+        ):
+            ensure_default_account()
+            ensure_default_account()
+            response = self.client.post(
+                "/api/v1/auth/login",
+                json={"email": username, "password": password},
+            )
+            invalid_password = self.client.post(
+                "/api/v1/auth/login",
+                json={"email": username, "password": "wrong-password"},
+            )
+            credential_response = self.client.get("/api/v1/auth/default-account")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["email"], username)
+        self.assertGreater(response.json()["default_knowledge_base_id"], 0)
+        self.assertEqual(invalid_password.status_code, 401)
+        self.assertEqual(
+            credential_response.json(),
+            {"enabled": True, "username": username, "password": password},
+        )
+        engine.dispose()
+
+    def test_default_account_display_is_disabled_without_configuration(self) -> None:
+        with patch.dict(
+            os.environ,
+            {"DEFAULT_ACCOUNT_USERNAME": "", "DEFAULT_ACCOUNT_PASSWORD": ""},
+        ):
+            response = self.client.get("/api/v1/auth/default-account")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"enabled": False})
 
     def test_private_knowledge_base_is_hidden_from_other_users(self) -> None:
         owner = self.create_account()

@@ -22,9 +22,10 @@
     <section id="auth-panel" class="auth-panel">
       <h2>登录 ChefMind AI</h2>
       <p>注册后即可创建个人知识库，也可以加入团队知识库。</p>
+      <p id="demo-credentials" class="demo-credentials" hidden></p>
       <form id="auth-form">
-        <label for="auth-email">邮箱</label>
-        <input id="auth-email" type="email" autocomplete="email" required />
+        <label for="auth-email">账号 / 邮箱</label>
+        <input id="auth-email" type="text" autocomplete="username" required />
         <label for="auth-password">密码（至少 10 位）</label>
         <input id="auth-password" type="password" minlength="10"
           autocomplete="current-password" required />

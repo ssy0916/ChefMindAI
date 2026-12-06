@@ -15,6 +15,7 @@
   const authEmail = document.getElementById("auth-email");
   const authPassword = document.getElementById("auth-password");
   const authStatus = document.getElementById("auth-status");
+  const demoCredentials = document.getElementById("demo-credentials");
   const registerButton = document.getElementById("register-button");
   const workspace = document.getElementById("workspace");
   const knowledgeBaseSelect = document.getElementById("knowledge-base");
@@ -36,6 +37,20 @@
     const headers = new Headers(options.headers || {});
     if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
     return fetch(url, { ...options, headers });
+  }
+
+  async function loadDemoCredentials() {
+    try {
+      const response = await fetch("/api/v1/auth/default-account");
+      if (!response.ok) throw new Error(`请求失败 (${response.status})`);
+      const result = await response.json();
+      if (!result.enabled) return;
+      demoCredentials.textContent =
+        `初始账号：${result.username}　密码：${result.password}`;
+      demoCredentials.hidden = false;
+    } catch (error) {
+      authStatus.textContent = `无法加载初始账号信息：${error.message}`;
+    }
   }
 
   function contentText(content) {
@@ -396,5 +411,6 @@
     }
   }
 
+  loadDemoCredentials();
   restoreSession();
 })();
