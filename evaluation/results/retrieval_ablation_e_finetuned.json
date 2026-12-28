@@ -1,0 +1,826 @@
+{
+  "experiment": "retrieval_ablation",
+  "case_count": 50,
+  "top_k": 5,
+  "note": "每组实验独立测量，指标不可跨组混用；E 组依赖可选 Reranker。",
+  "groups": [
+    {
+      "group": "E",
+      "name": "混合+Reranker",
+      "strategy": "hybrid",
+      "rerank": true,
+      "metrics": {
+        "recall_at_1": 0.97,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "mean_latency_ms": 3682.7063379995525,
+        "p95_latency_ms": 3603.1660999942687
+      },
+      "cases": [
+        {
+          "question": "番茄炒蛋需要哪些食材？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "做番茄炒蛋要准备几个鸡蛋和番茄？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋的鸡蛋下锅前要怎么处理？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋里的番茄怎么去皮？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋先炒番茄还是先炒鸡蛋？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "炒鸡蛋要炒到什么程度再盛出来？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋的番茄应该炒到什么状态？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋什么时候加糖？",
+          "expected_sources": [
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 0.5,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "怎么让番茄炒蛋里的鸡蛋保持嫩？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "鸡蛋回锅后还要炒多久？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋最后要撒什么？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋的酸味怎么调和？",
+          "expected_sources": [
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 0.5,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "鸡蛋和番茄为什么适合一起做菜？",
+          "expected_sources": [
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "recall_at_1": 0.5,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋的具体烹饪步骤是什么？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "炒番茄时用大火还是中火？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "做番茄炒蛋要不要给番茄去皮？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "鸡蛋炒好后为什么要先盛出？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋可以放哪些调味料？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋里什么时候放葱花？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄炒蛋怎么避免鸡蛋炒老？",
+          "expected_sources": [
+            "番茄炒蛋.md"
+          ],
+          "retrieved_sources": [
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "番茄炒蛋.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉要买什么部位的肉？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉的五花肉要切多大块？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "红烧肉.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉的肉块焯水时要加什么？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉焯水后还要怎么处理？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "炒红烧肉糖色时火候应该多大？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉的糖色炒到什么样算合适？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉上色要加生抽还是老抽？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉炖煮时加冷水还是开水？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉小火炖多长时间？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉什么时候收汁？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉怎么判断可以出锅了？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉炒糖色发苦可能是什么原因？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "红烧肉的炖煮顺序是什么？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "五花肉冷水下锅焯水要放哪些配料？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "做红烧肉需要放八角吗？",
+          "expected_sources": [
+            "红烧肉.md"
+          ],
+          "retrieved_sources": [
+            "红烧肉.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "鸡蛋配韭菜适合做什么？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "韭菜炒蛋应该先炒哪一种食材？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "木须肉的基础食材组合是什么？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "猪肉和土豆适合怎么搭配？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "番茄和牛肉适合做什么？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "炖牛肉放番茄有什么作用？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "鸡肉煲汤可以配哪些食材？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md",
+            "常见食材搭配.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "豆腐和白菜适合做什么菜？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "蒜蓉西兰花焯水多久？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "茄子怎么做可以少吸油？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "怎样搭配一餐里的荤菜和蔬菜？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "酸味食材适合搭配什么类型的食材？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "如何利用不同口感搭配食材？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "黄瓜、木耳和鸡蛋可以组合成什么？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "番茄炒蛋.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        },
+        {
+          "question": "哪些食材适合搭配大蒜清炒？",
+          "expected_sources": [
+            "常见食材搭配.md"
+          ],
+          "retrieved_sources": [
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "常见食材搭配.md",
+            "红烧肉.md"
+          ],
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "reciprocal_rank": 1.0
+        }
+      ]
+    }
+  ]
+}

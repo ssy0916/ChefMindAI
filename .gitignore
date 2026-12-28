@@ -13,3 +13,8 @@ wheels/
 .env
 resources/
 .langgraph_api/
+
+# Local training artifacts & editor settings
+models/
+.vscode/
+.workbuddy/

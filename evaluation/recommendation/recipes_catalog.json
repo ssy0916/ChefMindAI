@@ -1,0 +1,33 @@
+{
+  "note": "推荐算法实验用菜谱元数据，用于验证算法实现，非真实线上用户行为数据。前 3 道与 examples/recipes 中的示例菜谱一致。",
+  "recipes": [
+    {"id": "r01", "name": "番茄炒蛋", "cuisine": "家常菜", "ingredients": ["鸡蛋", "番茄", "小葱"], "flavors": ["酸甜", "清淡"], "description": "鸡蛋炒散盛出后与番茄同炒，酸甜下饭"},
+    {"id": "r02", "name": "宫保鸡丁", "cuisine": "川菜", "ingredients": ["鸡肉", "花生", "干辣椒", "大葱"], "flavors": ["麻辣", "酸甜"], "description": "鸡丁滑炒配花生米，糊辣荔枝口"},
+    {"id": "r03", "name": "红烧肉", "cuisine": "家常菜", "ingredients": ["五花肉", "冰糖", "酱油", "姜"], "flavors": ["咸鲜", "甜香"], "description": "五花肉焯水后糖色慢炖，肥而不腻"},
+    {"id": "r04", "name": "辣子鸡", "cuisine": "川菜", "ingredients": ["鸡肉", "干辣椒", "花椒"], "flavors": ["麻辣", "香辣"], "description": "鸡块炸至酥脆与大量干辣椒爆炒"},
+    {"id": "r05", "name": "麻婆豆腐", "cuisine": "川菜", "ingredients": ["豆腐", "牛肉末", "豆瓣酱", "花椒"], "flavors": ["麻辣", "鲜香"], "description": "豆瓣酱炒香后烧豆腐，撒花椒粉"},
+    {"id": "r06", "name": "水煮鱼", "cuisine": "川菜", "ingredients": ["鱼肉", "豆芽", "干辣椒", "花椒"], "flavors": ["麻辣", "鲜香"], "description": "鱼片滑嫩，热油浇淋辣椒花椒"},
+    {"id": "r07", "name": "回锅肉", "cuisine": "川菜", "ingredients": ["五花肉", "青椒", "豆瓣酱"], "flavors": ["香辣", "咸鲜"], "description": "煮熟五花肉切片煸炒出灯盏窝"},
+    {"id": "r08", "name": "鱼香肉丝", "cuisine": "川菜", "ingredients": ["猪肉", "木耳", "胡萝卜", "青椒"], "flavors": ["酸甜", "微辣"], "description": "鱼香汁调味，酸甜微辣无鱼"},
+    {"id": "r09", "name": "白切鸡", "cuisine": "粤菜", "ingredients": ["鸡肉", "姜", "葱"], "flavors": ["清淡", "鲜香"], "description": "浸煮至皮爽肉滑，配姜葱蓉"},
+    {"id": "r10", "name": "清蒸鲈鱼", "cuisine": "粤菜", "ingredients": ["鲈鱼", "姜", "葱", "蒸鱼豉油"], "flavors": ["清淡", "鲜香"], "description": "大火清蒸保留鱼肉鲜嫩"},
+    {"id": "r11", "name": "冬瓜排骨汤", "cuisine": "粤菜", "ingredients": ["冬瓜", "排骨", "姜"], "flavors": ["清淡", "鲜香"], "description": "排骨焯水与冬瓜慢煲清汤"},
+    {"id": "r12", "name": "虾饺", "cuisine": "粤菜", "ingredients": ["虾仁", "澄粉", "竹笋"], "flavors": ["清淡", "鲜香"], "description": "澄面皮包裹虾仁竹笋馅蒸制"},
+    {"id": "r13", "name": "蜜汁叉烧", "cuisine": "粤菜", "ingredients": ["猪肉", "蜂蜜", "叉烧酱"], "flavors": ["甜香", "咸鲜"], "description": "腌渍后烤制刷蜜，色泽红亮"},
+    {"id": "r14", "name": "葱烧海参", "cuisine": "鲁菜", "ingredients": ["海参", "大葱", "姜"], "flavors": ["咸鲜", "浓香"], "description": "大葱煸香后与海参慢烧入味"},
+    {"id": "r15", "name": "九转大肠", "cuisine": "鲁菜", "ingredients": ["大肠", "糖", "醋", "酱油"], "flavors": ["酸甜", "咸鲜"], "description": "大肠焯煮后多道调味烧制，酸甜适口"},
+    {"id": "r16", "name": "糖醋鲤鱼", "cuisine": "鲁菜", "ingredients": ["鲤鱼", "糖", "醋", "番茄酱"], "flavors": ["酸甜", "外酥里嫩"], "description": "鲤鱼改花刀炸定型后浇糖醋汁"},
+    {"id": "r17", "name": "爆炒腰花", "cuisine": "鲁菜", "ingredients": ["猪腰", "青椒", "木耳"], "flavors": ["咸鲜", "微辣"], "description": "腰花剞花刀快速爆炒，脆嫩无腥"},
+    {"id": "r18", "name": "松鼠桂鱼", "cuisine": "苏菜", "ingredients": ["桂鱼", "番茄酱", "糖", "醋"], "flavors": ["酸甜", "外酥里嫩"], "description": "桂鱼开花刀炸至松鼠状，浇茄汁"},
+    {"id": "r19", "name": "清炖蟹粉狮子头", "cuisine": "苏菜", "ingredients": ["猪肉", "蟹粉", "青菜"], "flavors": ["清淡", "鲜香"], "description": "手工剁肉丸配蟹粉清炖，松软鲜美"},
+    {"id": "r20", "name": "东坡肉", "cuisine": "苏菜", "ingredients": ["五花肉", "黄酒", "酱油", "冰糖"], "flavors": ["咸鲜", "甜香"], "description": "黄酒冰糖小火慢焖，酥烂醇香"},
+    {"id": "r21", "name": "剁椒鱼头", "cuisine": "湘菜", "ingredients": ["鱼头", "剁椒", "姜", "葱"], "flavors": ["香辣", "鲜香"], "description": "剁椒铺满鱼头蒸制，鲜辣入味"},
+    {"id": "r22", "name": "小炒黄牛肉", "cuisine": "湘菜", "ingredients": ["牛肉", "青椒", "小米辣"], "flavors": ["香辣", "咸鲜"], "description": "黄牛肉薄片与辣椒大火快炒"},
+    {"id": "r23", "name": "农家小炒肉", "cuisine": "湘菜", "ingredients": ["猪肉", "青椒", "豆豉"], "flavors": ["香辣", "咸鲜"], "description": "五花肉煸油后与青椒豆豉同炒"},
+    {"id": "r24", "name": "酸辣土豆丝", "cuisine": "家常菜", "ingredients": ["土豆", "干辣椒", "醋"], "flavors": ["酸辣", "清淡"], "description": "土豆切细丝快炒，醋香脆爽"},
+    {"id": "r25", "name": "蒜蓉西兰花", "cuisine": "家常菜", "ingredients": ["西兰花", "大蒜"], "flavors": ["清淡", "鲜香"], "description": "西兰花焯水后蒜蓉清炒"},
+    {"id": "r26", "name": "香菇滑鸡", "cuisine": "家常菜", "ingredients": ["鸡肉", "香菇", "姜"], "flavors": ["清淡", "鲜香"], "description": "鸡块与香菇同焖，嫩滑入味"},
+    {"id": "r27", "name": "紫菜蛋花汤", "cuisine": "家常菜", "ingredients": ["紫菜", "鸡蛋", "小葱"], "flavors": ["清淡", "鲜香"], "description": "蛋液淋入紫菜汤中成蛋花"},
+    {"id": "r28", "name": "可乐鸡翅", "cuisine": "家常菜", "ingredients": ["鸡翅", "可乐", "姜"], "flavors": ["甜香", "咸鲜"], "description": "鸡翅煎香后以可乐收汁"}
+  ]
+}

@@ -119,6 +119,50 @@ def reciprocal_rank_fusion(
     ]
 
 
+def weighted_score_fusion(
+    ranked_lists: list[list[dict[str, str | float]]],
+    limit: int,
+    weights: list[float] | None = None,
+) -> list[dict[str, str | float]]:
+    """Min-max 归一化加权分数融合。
+
+    与 RRF 的"秩融合"不同，这里使用各路检索的原始分数：
+    每一路先按 min-max 归一化到 [0, 1]，再按权重加权求和。
+    用于检索对照实验中区分"分数融合"与"排名融合"两种混合策略。
+    """
+    if not ranked_lists:
+        return []
+    if weights is None:
+        weights = [1.0] * len(ranked_lists)
+    if len(weights) != len(ranked_lists):
+        raise ValueError("weights must match ranked_lists length")
+    if limit <= 0:
+        return []
+
+    fused: dict[int, tuple[dict[str, str | float], float]] = {}
+    for ranked_list, weight in zip(ranked_lists, weights, strict=True):
+        if weight <= 0 or not ranked_list:
+            continue
+        scores = [float(match["score"]) for match in ranked_list]
+        low, high = min(scores), max(scores)
+        span = high - low
+        for match, raw_score in zip(ranked_list, scores, strict=True):
+            normalized = (raw_score - low) / span if span > 0 else 1.0
+            chunk_id = int(match["id"])
+            current = fused.get(chunk_id)
+            contribution = weight * normalized
+            if current is None:
+                fused[chunk_id] = (match, contribution)
+            else:
+                fused[chunk_id] = (current[0], current[1] + contribution)
+    return [
+        {**match, "score": score}
+        for match, score in sorted(
+            fused.values(), key=lambda item: item[1], reverse=True
+        )[:limit]
+    ]
+
+
 class KnowledgeStore:
     def __init__(
         self,
@@ -479,8 +523,10 @@ class KnowledgeStore:
     ) -> list[dict[str, str | float]]:
         if not query.strip() or limit <= 0:
             return []
-        if strategy not in {"vector", "bm25", "hybrid"}:
-            raise ValueError("strategy must be vector, bm25, or hybrid")
+        if strategy not in {"vector", "bm25", "hybrid", "hybrid-score"}:
+            raise ValueError(
+                "strategy must be vector, bm25, hybrid, or hybrid-score"
+            )
 
         kb_id = knowledge_base_id or self.default_knowledge_base_id
         candidate_limit = max(limit * 4, limit) if rerank else limit
@@ -489,7 +535,7 @@ class KnowledgeStore:
         else:
             vector_matches: list[dict[str, str | float]] = []
             bm25_matches: list[dict[str, str | float]] = []
-            if strategy in {"vector", "hybrid"}:
+            if strategy in {"vector", "hybrid", "hybrid-score"}:
                 with self.engine.connect() as connection:
                     has_chunks = connection.execute(
                         select(rag_chunks.c.id)
@@ -501,17 +547,20 @@ class KnowledgeStore:
                     vector_matches = self._vector_search(
                         query_vector, kb_id, max(candidate_limit * 4, candidate_limit)
                     )
-            if strategy == "hybrid":
+            if strategy in {"hybrid", "hybrid-score"}:
                 bm25_matches = self._bm25_search(
                     query, kb_id, max(candidate_limit * 4, candidate_limit)
                 )
-            results = (
-                vector_matches[:candidate_limit]
-                if strategy == "vector"
-                else reciprocal_rank_fusion(
+            if strategy == "vector":
+                results = vector_matches[:candidate_limit]
+            elif strategy == "hybrid-score":
+                results = weighted_score_fusion(
                     [vector_matches, bm25_matches], candidate_limit
                 )
-            )
+            else:
+                results = reciprocal_rank_fusion(
+                    [vector_matches, bm25_matches], candidate_limit
+                )
 
         if rerank and results:
             reranker = self._reranker or self._load_reranker(

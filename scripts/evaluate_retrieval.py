@@ -123,7 +123,7 @@ def main() -> None:
         parser.error("Each case must include at least one relevant source")
 
     strategies = [value.strip() for value in args.strategies.split(",") if value.strip()]
-    valid_strategies = {"vector", "bm25", "hybrid", "hybrid-rerank"}
+    valid_strategies = {"vector", "bm25", "hybrid", "hybrid-score", "hybrid-rerank"}
     if not strategies or set(strategies) - valid_strategies:
         parser.error(f"--strategies must be selected from {sorted(valid_strategies)}")
     report = evaluate(cases, args.top_k, strategies)

@@ -1,0 +1,66 @@
+{
+  "experiment": "reranker_finetuning",
+  "base_model": "BAAI/bge-reranker-v2-m3",
+  "data": {
+    "pairs_file": "D:\\lc-course\\evaluation\\reranker_pairs.jsonl",
+    "total_pairs": 256,
+    "train_pairs": 184,
+    "val_pairs": 35,
+    "test_pairs": 37,
+    "split_note": "按 query 分组划分，同一问题不跨集合，防止数据泄漏"
+  },
+  "hyperparameters": {
+    "epochs": 3,
+    "batch_size": 16,
+    "learning_rate": 2e-05,
+    "seed": 42,
+    "early_stopping": "验证集 accuracy 连续 2 轮无提升即停止"
+  },
+  "baseline_on_test": {
+    "accuracy": 0.43243243243243246,
+    "threshold": 0.5,
+    "auc": 0.8392857142857143,
+    "recall_at_1": 1.0,
+    "mrr": 1.0,
+    "mean_pair_latency_ms": 141.31053243240663,
+    "sample_count": 37,
+    "query_count": 7
+  },
+  "finetuned_on_test": {
+    "accuracy": 0.8378378378378378,
+    "threshold": 0.5391943903411329,
+    "auc": 1.0,
+    "recall_at_1": 1.0,
+    "mrr": 1.0,
+    "mean_pair_latency_ms": 231.25401621615998,
+    "sample_count": 37,
+    "query_count": 7
+  },
+  "threshold_note": "baseline 使用默认阈值 0.5；finetuned 使用验证集调优阈值 0.5392；AUC 不依赖阈值，可直接比较。",
+  "training": {
+    "training_seconds": 767.7961540999968,
+    "epochs_ran": 3,
+    "best_val_accuracy": 0.4,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.5907797838250796,
+        "val_accuracy": 0.4,
+        "val_mrr": 1.0
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1733216941356659,
+        "val_accuracy": 0.4,
+        "val_mrr": 1.0
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.053534561806979276,
+        "val_accuracy": 0.4,
+        "val_mrr": 1.0
+      }
+    ]
+  },
+  "note": "测试集仅用于最终评估，未参与调参。样本量较小，本实验为探索性实验。"
+}

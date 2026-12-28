@@ -183,6 +183,76 @@ uv run python scripts/evaluate_answers.py --mode report --input evaluation/answe
 
 确认评分规则一致后，去掉 `--limit` 运行完整数据集。安装可选依赖后，可通过 `--strategies vector,hybrid,hybrid-rerank` 加入 Reranker 对照；此流程保留人工标注，不会把未评审的答案默认为正确。
 
+## 算法实验
+
+项目包含三组对照实验，结果统一写入 `evaluation/results/`，
+由 `scripts/analyze_experiments.py` 汇总生成 `evaluation/EXPERIMENT_REPORT.md`。
+
+### 1. 检索算法对比实验（消融实验）
+
+五组对照：A=BM25 关键词基线、B=向量语义检索、C=BM25+Dense 分数加权融合
+（min-max 归一化 + 加权求和）、D=BM25+Dense+RRF 排名融合、E=混合+Cross-Encoder Reranker。
+统一使用 50 道人工标注题，每组独立测量 Recall@1、Recall@5、MRR、平均与 P95 检索耗时。
+
+```powershell
+uv run python scripts/experiment_retrieval_ablation.py                # A-E 全部
+uv run python scripts/experiment_retrieval_ablation.py --groups A,B,C,D  # 不装 rerank 依赖时跳过 E
+```
+
+其中 C 组使用的分数融合实现在 `weighted_score_fusion`，
+对应检索策略 `hybrid-score`，与 D 组的 RRF 秩融合区分开。
+E 组需要 `uv sync --extra rerank` 并下载 Reranker 模型
+（国内可设 `HF_ENDPOINT=https://hf-mirror.com`）。
+
+### 2. Reranker 微调实验（探索性）
+
+从知识库切片构建 Query-Document 正负样本（正样本 + 难负样本 + 随机负样本），
+按 query 分组划分 train/val/test 防止数据泄漏，微调 Cross-Encoder 并对比微调前后的
+Accuracy、Recall@1、MRR 与推理延迟；损失函数 BCEWithLogitsLoss，AdamW 优化，
+验证集早停防过拟合，测试集只用于最终评估。
+
+```powershell
+uv sync --extra rerank
+uv run python scripts/build_reranker_dataset.py     # 生成 evaluation/reranker_pairs.jsonl
+uv run python scripts/train_reranker.py --epochs 3  # 微调并输出对比报告
+```
+
+50 道题构建的样本量有限（约数百条），本实验定位为探索性实验；
+正式结论需要扩充独立标注样本，且不应使用测试集反复调参。
+
+### 3. Embedding 推理性能优化对照实验
+
+对比四种推理方案：单条推理、批量推理、批量+缓存（`CachedEmbeddingClient`）、
+批量+异步并发（信号量限流），记录总耗时、平均每条耗时、P95 与吞吐量。
+
+```powershell
+uv run python scripts/experiment_embedding_performance.py --sample 60 --batch-size 10
+```
+
+### 4. 菜谱个性化推荐算法对比实验（模拟数据）
+
+结合美食知识库业务场景，实现两个推荐版本并对比：
+
+- **基于内容推荐**：TF-IDF 向量化菜谱（菜系/食材/口味/菜名）与用户兴趣画像，余弦相似度排序，过滤不喜欢食材。
+- **基于物品协同过滤**：由用户收藏共现计算物品相似度，用已收藏菜谱加权打分。
+
+使用留出法（每名用户最后 2 道收藏为测试集），对比 Precision@K、Recall@K、NDCG@K（K=3, 5）。
+用户画像、浏览与收藏行为由固定种子脚本合成，文件内显式标注 `synthetic: true`，
+**仅用于验证算法实现与评测流程，不代表真实线上用户效果**。
+
+```powershell
+uv run python scripts/build_recommendation_dataset.py
+uv run python scripts/experiment_recipe_recommendation.py
+```
+
+### 实验报告汇总
+
+```powershell
+uv run python scripts/analyze_experiments.py
+```
+
+生成 `evaluation/EXPERIMENT_REPORT.md`，包含各实验对比表格与分析模板。
+
 ## 数据迁移
 
 PostgreSQL 是 Docker Compose 的默认数据库。本地 SQLite 模式用于快速试跑和单元测试；切换后旧 `resources/recipe_knowledge.db` 不会被自动删除或覆盖。迁移已有文档前请备份数据库，并配置 Embedding API Key：
@@ -202,11 +272,18 @@ uv run python scripts/migrate_legacy_knowledge.py
 ├── evaluation/
 │   └── retrieval_cases.jsonl
 ├── scripts/
+│   ├── analyze_experiments.py
+│   ├── build_recommendation_dataset.py
+│   ├── build_reranker_dataset.py
 │   ├── document_worker.py
 │   ├── evaluate_answers.py
 │   ├── evaluate_retrieval.py
+│   ├── experiment_embedding_performance.py
+│   ├── experiment_recipe_recommendation.py
+│   ├── experiment_retrieval_ablation.py
 │   ├── migrate_legacy_knowledge.py
-│   └── seed_knowledge.py
+│   ├── seed_knowledge.py
+│   └── train_reranker.py
 └── src/
     ├── agents/personal_chef.py
     ├── api/v1/
@@ -219,6 +296,7 @@ uv run python scripts/migrate_legacy_knowledge.py
     │   ├── auth.py
     │   ├── database.py
     │   ├── document_ingestion.py
+    │   ├── embedding_cache.py
     │   └── knowledge_base.py
     └── static/
 ```
