@@ -24,6 +24,15 @@
   const documentButton = document.getElementById("document-button");
   const documentStatus = document.getElementById("document-status");
   const logoutButton = document.getElementById("logout-button");
+  const recommendToggle = document.getElementById("recommend-toggle");
+  const recommendPanel = document.getElementById("recommend-panel");
+  const recommendForm = document.getElementById("recommend-form");
+  const recCuisines = document.getElementById("rec-cuisines");
+  const recIngredients = document.getElementById("rec-ingredients");
+  const recDislikes = document.getElementById("rec-dislikes");
+  const recStrategy = document.getElementById("rec-strategy");
+  const recStatus = document.getElementById("rec-status");
+  const recResults = document.getElementById("rec-results");
   const tokenKey = "chefmind-access-token";
   const knowledgeBaseKey = "chefmind-knowledge-base-id";
 
@@ -218,6 +227,68 @@
       await loadHistory();
     } catch (error) {
       status.textContent = error.message;
+    }
+  });
+
+  function splitList(value) {
+    return value
+      .split(/[,，、;；\s]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  function renderRecommendations(result) {
+    recResults.replaceChildren();
+    if (!result.recommendations.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "没有找到符合条件的菜谱，请放宽忌口条件后再试。";
+      recResults.appendChild(empty);
+      return;
+    }
+    for (const item of result.recommendations) {
+      const card = document.createElement("article");
+      card.className = "rec-card";
+      const title = document.createElement("strong");
+      title.textContent = `${item.name} · ${item.cuisine} · 匹配度 ${Number(item.score).toFixed(2)}`;
+      const meta = document.createElement("span");
+      meta.textContent = `食材：${item.ingredients.join("、")} ｜ 口味：${item.flavors.join("、")}`;
+      const reason = document.createElement("span");
+      reason.textContent = `推荐理由：${item.reason}`;
+      card.append(title, meta, reason);
+      recResults.appendChild(card);
+    }
+  }
+
+  recommendToggle.addEventListener("click", () => {
+    recommendPanel.hidden = !recommendPanel.hidden;
+  });
+
+  recommendForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = {
+      likes_cuisines: splitList(recCuisines.value),
+      likes_ingredients: splitList(recIngredients.value),
+      dislikes_ingredients: splitList(recDislikes.value),
+      top_k: 3,
+      strategy: recStrategy.value,
+    };
+    if (!payload.likes_cuisines.length && !payload.likes_ingredients.length) {
+      recStatus.textContent = "请至少填写喜欢的菜系或食材。";
+      return;
+    }
+    recStatus.textContent = "计算中…";
+    try {
+      const response = await apiFetch("/api/v1/recommendations/recipes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || `请求失败 (${response.status})`);
+      renderRecommendations(result);
+      recStatus.textContent = `策略：${result.strategy_label}`;
+    } catch (error) {
+      recStatus.textContent = error.message;
     }
   });
 

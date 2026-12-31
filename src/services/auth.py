@@ -1,3 +1,4 @@
+import hashlib
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -9,6 +10,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from sqlalchemy import insert, select
 
+from services.cache import is_token_revoked, revoke_token_identifier
 from services.database import (
     chat_threads,
     get_engine,
@@ -40,10 +42,57 @@ def verify_password(password: str, stored_hash: str) -> bool:
 def create_access_token(user_id: int) -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(
-        {"sub": str(user_id), "iat": now, "exp": now + _token_lifetime},
+        {
+            "sub": str(user_id),
+            "iat": now,
+            "exp": now + _token_lifetime,
+            "jti": uuid4().hex,
+        },
         _jwt_secret(),
         algorithm="HS256",
     )
+
+
+def _decode_access_token(token: str) -> dict[str, Any]:
+    try:
+        payload = jwt.decode(
+            token,
+            _jwt_secret(),
+            algorithms=["HS256"],
+            options={"require": ["sub", "exp"]},
+        )
+        int(payload["sub"])
+    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError) as error:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from error
+    return payload
+
+
+def _token_identifier(payload: dict[str, Any], raw_token: str) -> str:
+    """优先使用 jti 作为撤销标识；兼容历史无 jti 的 Token，回退为 Token 哈希。"""
+    jti = payload.get("jti")
+    if jti:
+        return str(jti)
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def revoke_access_token(token: str) -> int:
+    """撤销当前访问 Token（写入 Redis 黑名单），返回剩余有效期秒数。"""
+    payload = _decode_access_token(token)
+    identifier = _token_identifier(payload, token)
+    expires_at = int(payload["exp"])
+    remaining = max(0, expires_at - int(datetime.now(timezone.utc).timestamp()))
+    if remaining > 0:
+        revoke_token_identifier(identifier, remaining)
+    return remaining
+
+
+def is_access_token_revoked(token: str) -> bool:
+    payload = _decode_access_token(token)
+    return is_token_revoked(_token_identifier(payload, token))
 
 
 def register_user(email: str, password: str) -> dict[str, Any]:
@@ -155,20 +204,15 @@ def get_current_user(
             detail="Authentication is required.",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    try:
-        payload = jwt.decode(
-            credentials.credentials,
-            _jwt_secret(),
-            algorithms=["HS256"],
-            options={"require": ["sub", "exp"]},
-        )
-        user_id = int(payload["sub"])
-    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError) as error:
+    payload = _decode_access_token(credentials.credentials)
+    # Token 撤销检查优先于数据库查询：已登出的 Token 立即失效
+    if is_token_revoked(_token_identifier(payload, credentials.credentials)):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired access token.",
+            detail="Access token has been revoked.",
             headers={"WWW-Authenticate": "Bearer"},
-        ) from error
+        )
+    user_id = int(payload["sub"])
     with get_engine().connect() as connection:
         row = connection.execute(
             select(users.c.id, users.c.email).where(users.c.id == user_id)

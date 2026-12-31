@@ -8,6 +8,10 @@ from dotenv import load_dotenv
 
 load_dotenv(project_root / ".env")
 
+from common.logger import setup_logging
+
+setup_logging()
+
 from services.document_ingestion import run_worker
 
 

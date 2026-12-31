@@ -9,6 +9,7 @@ from docx import Document
 from pypdf import PdfReader
 from sqlalchemy import select, update
 
+from services.cache import cache_set_document_status, invalidate_document_status
 from services.database import get_engine, rag_documents
 from services.knowledge_base import knowledge_store
 
@@ -89,7 +90,12 @@ def claim_next_document() -> dict[str, Any] | None:
             .values(status="processing", error=None, updated_at=now)
             .returning(rag_documents)
         ).mappings().first()
-        return dict(claimed) if claimed else None
+        if not claimed:
+            return None
+        payload = dict(claimed)
+        # 任务状态缓存：领取后立即刷新为 processing，减少前端轮询读到的旧状态
+        cache_set_document_status(str(payload["id"]), payload)
+        return payload
 
 
 def recover_stale_documents(stale_after_seconds: int = 600) -> int:
@@ -116,7 +122,10 @@ def recover_stale_documents(stale_after_seconds: int = 600) -> int:
                 updated_at=datetime.now(timezone.utc),
             )
         )
-        return int(result.rowcount or 0)
+    # 状态已回退为 pending，清掉缓存让轮询接口从数据库重新加载
+    for document_id in stale_ids:
+        invalidate_document_status(str(document_id))
+    return int(result.rowcount or 0)
 
 
 def process_next_document() -> bool:
@@ -135,6 +144,7 @@ def process_next_document() -> bool:
             upload_path=None,
         )
         upload_path.unlink(missing_ok=True)
+        invalidate_document_status(str(document["id"]))
         logger.info(
             "Indexed document %s in knowledge base %s",
             document["id"],
@@ -151,6 +161,7 @@ def process_next_document() -> bool:
                     updated_at=datetime.now(timezone.utc),
                 )
             )
+        invalidate_document_status(str(document["id"]))
         logger.exception("Document import failed (document_id=%s)", document["id"])
     return True
 

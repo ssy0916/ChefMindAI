@@ -45,13 +45,30 @@
         <input id="document-input" class="sr-only" type="file"
           accept=".pdf,.docx,.txt,.md,application/pdf" />
         <button id="document-button" class="secondary-button" type="button">导入文档</button>
+        <button id="recommend-toggle" class="secondary-button" type="button">口味推荐</button>
         <button id="logout-button" class="secondary-button" type="button">退出登录</button>
         <span id="document-status" role="status"></span>
       </div>
+      <section id="recommend-panel" class="recommend-panel" hidden aria-label="个性化菜谱推荐">
+        <form id="recommend-form" class="recommend-form">
+          <input id="rec-cuisines" type="text" placeholder="喜欢的菜系，如 川菜,粤菜" />
+          <input id="rec-ingredients" type="text" placeholder="喜欢的食材，如 鸡肉,番茄" />
+          <input id="rec-dislikes" type="text" placeholder="忌口食材，如 花生" />
+          <select id="rec-strategy" aria-label="推荐策略">
+            <option value="hybrid">混合推荐</option>
+            <option value="semantic">语义向量</option>
+            <option value="content">内容匹配</option>
+            <option value="item-cf">协同过滤</option>
+          </select>
+          <button class="send-button" type="submit">推荐菜谱</button>
+          <span id="rec-status" role="status"></span>
+        </form>
+        <div id="rec-results" class="rec-results"></div>
+      </section>
       <section id="messages" class="messages" aria-live="polite" aria-label="对话记录">
         <div class="welcome">
           <strong>你好，我是你的菜谱助手。</strong>
-          <span>试试问：“鸡蛋和番茄可以做什么？怎么做？”</span>
+          <span>试试问：“鸡蛋和番茄可以做什么？怎么做？” 或说 “根据我的喜好推荐菜谱：喜欢川菜和鸡肉，不吃花生”。</span>
         </div>
       </section>
 

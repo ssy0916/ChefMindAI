@@ -59,11 +59,12 @@ app.add_middleware(
 )
 
 # 2. 挂载路由
-from api.v1 import auth, chat, knowledge  # noqa: E402
+from api.v1 import auth, chat, knowledge, recommendations  # noqa: E402
 
 app.include_router(auth.router, prefix="/api/v1", tags=["认证与知识库"])
 app.include_router(chat.router, prefix="/api/v1", tags=["对话"])
 app.include_router(knowledge.router, prefix="/api/v1", tags=["知识库"])
+app.include_router(recommendations.router, prefix="/api/v1", tags=["个性化推荐"])
 
 # OSS 配置缺失时只跳过图片上传能力，聊天和知识库路由仍可启动。
 try:
@@ -72,6 +73,12 @@ try:
     app.include_router(oss.router, prefix="/api/v1", tags=["申请上传签名url"])
 except Exception as e:
     logger.warning(f"oss 路由未挂载，请先在 .env 中配置 OSS 凭证: {e}")
+
+# 健康检查：Docker / Nginx / 负载均衡探活使用，不访问外部依赖，避免误报。
+@app.get("/health", tags=["运维"])
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
 
 # 3. 挂载前端资源
 static_dir = os.path.join(os.path.dirname(__file__), "static")

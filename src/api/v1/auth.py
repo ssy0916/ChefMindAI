@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import insert
 
 from models.schemas import (
@@ -15,6 +15,7 @@ from services.auth import (
     get_default_account_credentials,
     list_user_knowledge_bases,
     register_user,
+    revoke_access_token,
 )
 from services.database import get_engine, knowledge_bases, knowledge_base_members
 
@@ -59,6 +60,20 @@ def login(request: LoginRequest) -> dict[str, object]:
 @router.get("/auth/me")
 def me(user: dict[str, object] = Depends(get_current_user)) -> dict[str, object]:
     return user
+
+
+@router.post("/auth/logout")
+def logout(authorization: str | None = Header(default=None)) -> dict[str, str]:
+    """登出：把当前 Token 的 jti 写入 Redis 黑名单，TTL 为 Token 剩余有效期。"""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication is required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token = authorization.split(" ", 1)[1].strip()
+    revoke_access_token(token)
+    return {"status": "logged_out"}
 
 
 @router.get("/knowledge/bases")
