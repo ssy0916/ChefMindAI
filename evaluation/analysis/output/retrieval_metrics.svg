@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250" role="img">
+<rect width="680" height="250" fill="#ffffff"/>
+<text x="20" y="32" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" font-weight="600" fill="#111827">检索实验各方法 Recall@1 与 MRR</text>
+<text x="120" y="74" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">A｜BM25</text>
+<rect x="130" y="60" width="380.9" height="20" rx="4" fill="#d97706"/>
+<text x="518.9" y="75" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">77.0%</text>
+<text x="120" y="108" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">B｜向量检索</text>
+<rect x="130" y="94" width="460.0" height="20" rx="4" fill="#d97706"/>
+<text x="598.0" y="109" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">93.0%</text>
+<text x="120" y="142" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">C｜混合检索（分数融合）</text>
+<rect x="130" y="128" width="430.3" height="20" rx="4" fill="#d97706"/>
+<text x="568.3" y="143" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">87.0%</text>
+<text x="120" y="176" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">D｜混合检索（RRF）</text>
+<rect x="130" y="162" width="460.0" height="20" rx="4" fill="#d97706"/>
+<text x="598.0" y="177" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">93.0%</text>
+<text x="120" y="210" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">E｜混合+Reranker</text>
+<rect x="130" y="196" width="460.0" height="20" rx="4" fill="#d97706"/>
+<text x="598.0" y="211" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">93.0%</text>
+</svg>

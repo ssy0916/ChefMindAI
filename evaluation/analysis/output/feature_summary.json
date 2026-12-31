@@ -1,0 +1,290 @@
+{
+  "row_count": 241,
+  "inquiry_count": 60,
+  "by_category": [
+    {
+      "category": "密封件",
+      "inquiry_count": 12,
+      "quote_count": 60,
+      "avg_price": 28.25,
+      "median_price": 3.83,
+      "p90_price": 79.96,
+      "avg_delivery_days": 4.98,
+      "avg_spec_match": 0.8583,
+      "spec_match_ge_085_rate": 0.5,
+      "avg_quality_score": 0.8968,
+      "on_time_feasible_rate": 0.7667,
+      "selected_supplier_count": 12
+    },
+    {
+      "category": "液压油",
+      "inquiry_count": 11,
+      "quote_count": 33,
+      "avg_price": 716.24,
+      "median_price": 218.33,
+      "p90_price": 1743.04,
+      "avg_delivery_days": 6.79,
+      "avg_spec_match": 0.8688,
+      "spec_match_ge_085_rate": 0.5758,
+      "avg_quality_score": 0.8973,
+      "on_time_feasible_rate": 0.7273,
+      "selected_supplier_count": 11
+    },
+    {
+      "category": "电机",
+      "inquiry_count": 12,
+      "quote_count": 48,
+      "avg_price": 2203.64,
+      "median_price": 2447.74,
+      "p90_price": 2786.36,
+      "avg_delivery_days": 5.52,
+      "avg_spec_match": 0.8743,
+      "spec_match_ge_085_rate": 0.625,
+      "avg_quality_score": 0.918,
+      "on_time_feasible_rate": 0.7083,
+      "selected_supplier_count": 12
+    },
+    {
+      "category": "紧固件",
+      "inquiry_count": 11,
+      "quote_count": 44,
+      "avg_price": 0.76,
+      "median_price": 0.72,
+      "p90_price": 1.14,
+      "avg_delivery_days": 5.77,
+      "avg_spec_match": 0.8775,
+      "spec_match_ge_085_rate": 0.6818,
+      "avg_quality_score": 0.896,
+      "on_time_feasible_rate": 0.8409,
+      "selected_supplier_count": 11
+    },
+    {
+      "category": "轴承",
+      "inquiry_count": 11,
+      "quote_count": 44,
+      "avg_price": 66.72,
+      "median_price": 53.77,
+      "p90_price": 148.33,
+      "avg_delivery_days": 5.86,
+      "avg_spec_match": 0.8667,
+      "spec_match_ge_085_rate": 0.5682,
+      "avg_quality_score": 0.901,
+      "on_time_feasible_rate": 0.6364,
+      "selected_supplier_count": 11
+    },
+    {
+      "category": "阀门",
+      "inquiry_count": 3,
+      "quote_count": 12,
+      "avg_price": 77.87,
+      "median_price": 64.25,
+      "p90_price": 106.46,
+      "avg_delivery_days": 5.42,
+      "avg_spec_match": 0.9108,
+      "spec_match_ge_085_rate": 0.75,
+      "avg_quality_score": 0.905,
+      "on_time_feasible_rate": 0.6667,
+      "selected_supplier_count": 3
+    }
+  ],
+  "by_supplier": [
+    {
+      "supplier_id": 101,
+      "supplier_name": "华东精工机电",
+      "quote_count": 23,
+      "inquiry_count": 23,
+      "selected_count": 12,
+      "win_rate": 0.5217,
+      "avg_price_rank": 2.61,
+      "avg_delivery_days": 4.57,
+      "avg_quality_score": 0.932
+    },
+    {
+      "supplier_id": 103,
+      "supplier_name": "江南传动科技",
+      "quote_count": 23,
+      "inquiry_count": 23,
+      "selected_count": 10,
+      "win_rate": 0.4348,
+      "avg_price_rank": 4.17,
+      "avg_delivery_days": 3.35,
+      "avg_quality_score": 0.948
+    },
+    {
+      "supplier_id": 112,
+      "supplier_name": "渤海润滑科技",
+      "quote_count": 22,
+      "inquiry_count": 22,
+      "selected_count": 7,
+      "win_rate": 0.3182,
+      "avg_price_rank": 2.82,
+      "avg_delivery_days": 5.27,
+      "avg_quality_score": 0.916
+    },
+    {
+      "supplier_id": 104,
+      "supplier_name": "西部轴承集团",
+      "quote_count": 22,
+      "inquiry_count": 22,
+      "selected_count": 5,
+      "win_rate": 0.2273,
+      "avg_price_rank": 1.41,
+      "avg_delivery_days": 8.59,
+      "avg_quality_score": 0.844
+    },
+    {
+      "supplier_id": 110,
+      "supplier_name": "东莞五金紧固",
+      "quote_count": 23,
+      "inquiry_count": 23,
+      "selected_count": 5,
+      "win_rate": 0.2174,
+      "avg_price_rank": 1.26,
+      "avg_delivery_days": 4.96,
+      "avg_quality_score": 0.86
+    },
+    {
+      "supplier_id": 111,
+      "supplier_name": "川渝密封液压",
+      "quote_count": 23,
+      "inquiry_count": 23,
+      "selected_count": 5,
+      "win_rate": 0.2174,
+      "avg_price_rank": 1.83,
+      "avg_delivery_days": 6.74,
+      "avg_quality_score": 0.88
+    },
+    {
+      "supplier_id": 102,
+      "supplier_name": "北方重工供应",
+      "quote_count": 14,
+      "inquiry_count": 14,
+      "selected_count": 4,
+      "win_rate": 0.2857,
+      "avg_price_rank": 1.93,
+      "avg_delivery_days": 6.36,
+      "avg_quality_score": 0.88
+    },
+    {
+      "supplier_id": 107,
+      "supplier_name": "东方防爆电机",
+      "quote_count": 23,
+      "inquiry_count": 23,
+      "selected_count": 4,
+      "win_rate": 0.1739,
+      "avg_price_rank": 3.91,
+      "avg_delivery_days": 4.87,
+      "avg_quality_score": 0.964
+    },
+    {
+      "supplier_id": 108,
+      "supplier_name": "齐鲁泵阀制造",
+      "quote_count": 14,
+      "inquiry_count": 14,
+      "selected_count": 3,
+      "win_rate": 0.2143,
+      "avg_price_rank": 1.86,
+      "avg_delivery_days": 7.71,
+      "avg_quality_score": 0.896
+    },
+    {
+      "supplier_id": 105,
+      "supplier_name": "华南电机实业",
+      "quote_count": 15,
+      "inquiry_count": 15,
+      "selected_count": 2,
+      "win_rate": 0.1333,
+      "avg_price_rank": 2.27,
+      "avg_delivery_days": 6.13,
+      "avg_quality_score": 0.912
+    },
+    {
+      "supplier_id": 109,
+      "supplier_name": "沪上流体控制",
+      "quote_count": 15,
+      "inquiry_count": 15,
+      "selected_count": 2,
+      "win_rate": 0.1333,
+      "avg_price_rank": 4.07,
+      "avg_delivery_days": 3.6,
+      "avg_quality_score": 0.932
+    },
+    {
+      "supplier_id": 106,
+      "supplier_name": "中原电气驱动",
+      "quote_count": 24,
+      "inquiry_count": 24,
+      "selected_count": 1,
+      "win_rate": 0.0417,
+      "avg_price_rank": 2.21,
+      "avg_delivery_days": 6.42,
+      "avg_quality_score": 0.864
+    }
+  ],
+  "by_region": [
+    {
+      "region": "华东",
+      "quote_count": 49,
+      "inquiry_count": 12,
+      "avg_price": 720.35,
+      "avg_delivery_days": 5.24,
+      "avg_quality_score": 0.9034
+    },
+    {
+      "region": "华中",
+      "quote_count": 28,
+      "inquiry_count": 7,
+      "avg_price": 577.32,
+      "avg_delivery_days": 5.29,
+      "avg_quality_score": 0.8997
+    },
+    {
+      "region": "华北",
+      "quote_count": 61,
+      "inquiry_count": 15,
+      "avg_price": 383.1,
+      "avg_delivery_days": 5.67,
+      "avg_quality_score": 0.9018
+    },
+    {
+      "region": "华南",
+      "quote_count": 17,
+      "inquiry_count": 4,
+      "avg_price": 286.14,
+      "avg_delivery_days": 5.41,
+      "avg_quality_score": 0.8979
+    },
+    {
+      "region": "西北",
+      "quote_count": 50,
+      "inquiry_count": 13,
+      "avg_price": 726.45,
+      "avg_delivery_days": 6.28,
+      "avg_quality_score": 0.9043
+    },
+    {
+      "region": "西南",
+      "quote_count": 36,
+      "inquiry_count": 9,
+      "avg_price": 527.53,
+      "avg_delivery_days": 5.78,
+      "avg_quality_score": 0.9017
+    }
+  ],
+  "price_distribution": {
+    "min": 0.41,
+    "p25": 3.32,
+    "p50": 64.75,
+    "p75": 234.31,
+    "p90": 2439.75,
+    "p95": 2645.75,
+    "max": 3095.63,
+    "mean": 560.2
+  },
+  "overall": {
+    "avg_spec_match": 0.8706,
+    "spec_match_ge_085_rate": 0.5934,
+    "on_time_feasible_rate": 0.7344,
+    "avg_quality_score": 0.9021
+  }
+}

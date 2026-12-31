@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216" width="680" height="216" role="img">
+<rect width="680" height="216" fill="#ffffff"/>
+<text x="20" y="32" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" font-weight="600" fill="#111827">菜谱推荐 NDCG@3 对比（模拟数据）</text>
+<text x="120" y="74" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">基于内容推荐（TF-IDF）</text>
+<rect x="130" y="60" width="390.2" height="20" rx="4" fill="#0f766e"/>
+<text x="528.2" y="75" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">37.5%</text>
+<text x="120" y="108" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">基于物品协同过滤</text>
+<rect x="130" y="94" width="246.2" height="20" rx="4" fill="#0f766e"/>
+<text x="384.2" y="109" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">23.6%</text>
+<text x="120" y="142" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">语义向量推荐（Embedding）</text>
+<rect x="130" y="128" width="419.7" height="20" rx="4" fill="#0f766e"/>
+<text x="557.7" y="143" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">40.3%</text>
+<text x="120" y="176" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">混合推荐（内容+语义+协同过滤）</text>
+<rect x="130" y="162" width="460.0" height="20" rx="4" fill="#0f766e"/>
+<text x="598.0" y="177" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">44.2%</text>
+</svg>

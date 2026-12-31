@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 284" width="680" height="284" role="img">
+<rect width="680" height="284" fill="#ffffff"/>
+<text x="20" y="32" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" font-weight="600" fill="#111827">各品类平均单价（元）</text>
+<text x="120" y="74" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">密封件</text>
+<rect x="130" y="60" width="5.9" height="20" rx="4" fill="#d97706"/>
+<text x="143.9" y="75" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">28.2</text>
+<text x="120" y="108" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">液压油</text>
+<rect x="130" y="94" width="149.5" height="20" rx="4" fill="#d97706"/>
+<text x="287.5" y="109" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">716.2</text>
+<text x="120" y="142" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">电机</text>
+<rect x="130" y="128" width="460.0" height="20" rx="4" fill="#d97706"/>
+<text x="598.0" y="143" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">2203.6</text>
+<text x="120" y="176" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">紧固件</text>
+<rect x="130" y="162" width="2.0" height="20" rx="4" fill="#d97706"/>
+<text x="140.0" y="177" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">0.8</text>
+<text x="120" y="210" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">轴承</text>
+<rect x="130" y="196" width="13.9" height="20" rx="4" fill="#d97706"/>
+<text x="151.9" y="211" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">66.7</text>
+<text x="120" y="244" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="13" fill="#374151">阀门</text>
+<rect x="130" y="230" width="16.3" height="20" rx="4" fill="#d97706"/>
+<text x="154.3" y="245" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="12" fill="#111827">77.9</text>
+</svg>

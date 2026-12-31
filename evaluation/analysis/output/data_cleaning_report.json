@@ -1,0 +1,69 @@
+{
+  "rows_in": 241,
+  "columns": [
+    "inquiry_id",
+    "category",
+    "spec",
+    "quantity",
+    "region",
+    "required_delivery_days",
+    "supplier_id",
+    "supplier_name",
+    "price",
+    "delivery_days",
+    "spec_match",
+    "supplier_rating",
+    "on_time_rate",
+    "same_region",
+    "historical_orders",
+    "selected",
+    "relevance_grade"
+  ],
+  "missing_before": {},
+  "duplicates_removed": 0,
+  "outliers": {
+    "price_by_category": {
+      "密封件": {
+        "lower_bound": -100.0488,
+        "upper_bound": 175.6012,
+        "clipped_count": 0
+      },
+      "液压油": {
+        "lower_bound": -1833.165,
+        "upper_bound": 3569.355,
+        "clipped_count": 0
+      },
+      "电机": {
+        "lower_bound": 729.9525,
+        "upper_bound": 3796.1125,
+        "clipped_count": 0
+      },
+      "紧固件": {
+        "lower_bound": -0.165,
+        "upper_bound": 1.655,
+        "clipped_count": 0
+      },
+      "轴承": {
+        "lower_bound": -131.3538,
+        "upper_bound": 287.6363,
+        "clipped_count": 0
+      },
+      "阀门": {
+        "lower_bound": -1.7075,
+        "upper_bound": 167.7725,
+        "clipped_count": 0
+      }
+    }
+  },
+  "price_outliers_total": 0,
+  "rows_out": 241,
+  "missing_after": {},
+  "derived_columns": [
+    "quality_score",
+    "delivery_gap",
+    "on_time_feasible",
+    "price_rank_in_inquiry"
+  ],
+  "input_file": "D:\\lc-course\\evaluation\\datasets\\inquiry_samples.csv",
+  "output_file": "D:\\lc-course\\evaluation\\analysis\\output\\inquiry_samples_cleaned.csv"
+}
