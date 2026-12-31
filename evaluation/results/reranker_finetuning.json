@@ -7,14 +7,45 @@
     "train_pairs": 184,
     "val_pairs": 35,
     "test_pairs": 37,
-    "split_note": "按 query 分组划分，同一问题不跨集合，防止数据泄漏"
+    "train_queries": 36,
+    "val_queries": 7,
+    "test_queries": 7,
+    "split_note": "按 query 分组划分，同一问题不跨集合，防止数据泄漏",
+    "positive_pairs": 106,
+    "negative_pairs": 150,
+    "hard_negative_pairs": 100,
+    "random_negative_pairs": 50,
+    "query_count": 50,
+    "type_distribution": {
+      "positive": 106,
+      "hard_negative": 100,
+      "random_negative": 50
+    }
   },
   "hyperparameters": {
     "epochs": 3,
     "batch_size": 16,
     "learning_rate": 2e-05,
     "seed": 42,
+    "max_length": 512,
+    "loss": "BCEWithLogitsLoss",
+    "optimizer": "AdamW",
     "early_stopping": "验证集 accuracy 连续 2 轮无提升即停止"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "device": "cpu",
+    "cuda_available": false,
+    "torch_threads": 16,
+    "cuda_device_count": 0,
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "sentence_transformers": "6.3.0",
+      "transformers": "5.26.0",
+      "accelerate": "not-installed"
+    }
   },
   "baseline_on_test": {
     "accuracy": 0.43243243243243246,
@@ -22,7 +53,7 @@
     "auc": 0.8392857142857143,
     "recall_at_1": 1.0,
     "mrr": 1.0,
-    "mean_pair_latency_ms": 141.31053243240663,
+    "mean_pair_latency_ms": 133.50160810817192,
     "sample_count": 37,
     "query_count": 7
   },
@@ -32,13 +63,13 @@
     "auc": 1.0,
     "recall_at_1": 1.0,
     "mrr": 1.0,
-    "mean_pair_latency_ms": 231.25401621615998,
+    "mean_pair_latency_ms": 240.85154864863128,
     "sample_count": 37,
     "query_count": 7
   },
   "threshold_note": "baseline 使用默认阈值 0.5；finetuned 使用验证集调优阈值 0.5392；AUC 不依赖阈值，可直接比较。",
   "training": {
-    "training_seconds": 767.7961540999968,
+    "training_seconds": 759.3521762999953,
     "epochs_ran": 3,
     "best_val_accuracy": 0.4,
     "history": [
@@ -62,5 +93,12 @@
       }
     ]
   },
+  "limitations": [
+    "样本量较小（约数百条、测试集仅个位数问题），结论定位为探索性实验，不代表大规模生产验证",
+    "Accuracy 依赖分类阈值（在验证集上调优）；AUC 反映正负样本区分能力，不依赖阈值",
+    "Recall@1 / MRR 反映相关文档在候选排序中的位置；当每个问题只有少量正样本时候选池较小，指标容易饱和",
+    "测试集仅用于最终评估一次，不应基于测试集反复调参",
+    "重新训练前建议扩充独立标注样本并做多随机种子交叉验证"
+  ],
   "note": "测试集仅用于最终评估，未参与调参。样本量较小，本实验为探索性实验。"
 }

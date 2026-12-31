@@ -13,17 +13,29 @@
     uv run python scripts/build_reranker_dataset.py
     uv run python scripts/train_reranker.py --epochs 3
 
+无 GPU 环境：直接使用 CPU 推理/微调即可，内存不足时减小 --batch-size（如 8 或 4）。
+如 Linux 希望强制使用 CPU 版 torch、避免安装 CUDA 依赖：
+    uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+    uv sync --extra rerank
+
+报告字段：data（样本量与 query 划分统计）、hyperparameters（含随机种子 seed）、
+environment（设备 / CPU / torch 等版本）、baseline_on_test、finetuned_on_test、
+training（耗时与每轮历史）、limitations（局限性说明）。
+
 国内下载模型可设置镜像：HF_ENDPOINT=https://hf-mirror.com
+模型已缓存/离线环境可设置：HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 """
 
 import argparse
 import copy
 import json
+import os
+import platform
 import random
 import statistics
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 project_root = Path(__file__).resolve().parents[1]
@@ -42,6 +54,45 @@ def load_pairs(path: Path) -> list[dict]:
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+
+
+def collect_environment() -> dict:
+    """记录可复现性所需的软件/硬件环境（报告需披露训练环境）。"""
+    import torch
+
+    cuda_available = bool(torch.cuda.is_available())
+    device_name = torch.cuda.get_device_name(0) if cuda_available else "cpu"
+    versions: dict[str, str] = {"torch": torch.__version__}
+    for package in ("sentence_transformers", "transformers", "accelerate"):
+        try:
+            module = __import__(package)
+            versions[package] = getattr(module, "__version__", "unknown")
+        except ImportError:
+            versions[package] = "not-installed"
+    return {
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "processor": platform.processor(),
+        "device": device_name,
+        "cuda_available": cuda_available,
+        "torch_threads": torch.get_num_threads(),
+        "cuda_device_count": torch.cuda.device_count() if cuda_available else 0,
+        "versions": versions,
+    }
+
+
+def summarize_dataset(pairs: list[dict]) -> dict:
+    """数据规模、正负样本与难负样本分布（报告需写清数据量）。"""
+    labels = Counter(int(pair["label"]) for pair in pairs)
+    types = Counter(str(pair.get("type", "unknown")) for pair in pairs)
+    return {
+        "positive_pairs": labels.get(1, 0),
+        "negative_pairs": labels.get(0, 0),
+        "hard_negative_pairs": types.get("hard_negative", 0),
+        "random_negative_pairs": types.get("random_negative", 0),
+        "query_count": len({pair["query"] for pair in pairs}),
+        "type_distribution": dict(types),
+    }
 
 
 def split_by_query(
@@ -311,6 +362,8 @@ def main() -> None:
 
     from sentence_transformers import CrossEncoder
 
+    environment = collect_environment()
+    print(f"设备：{environment['device']}，python={environment['python']}")
     print(f"加载预训练模型：{args.model}")
     baseline_model = CrossEncoder(args.model, num_labels=1)
 
@@ -382,15 +435,23 @@ def main() -> None:
             "train_pairs": len(train_pairs),
             "val_pairs": len(val_pairs),
             "test_pairs": len(test_pairs),
+            "train_queries": len({pair["query"] for pair in train_pairs}),
+            "val_queries": len({pair["query"] for pair in val_pairs}),
+            "test_queries": len({pair["query"] for pair in test_pairs}),
             "split_note": "按 query 分组划分，同一问题不跨集合，防止数据泄漏",
+            **summarize_dataset(pairs),
         },
         "hyperparameters": {
             "epochs": args.epochs,
             "batch_size": args.batch_size,
             "learning_rate": args.learning_rate,
             "seed": args.seed,
+            "max_length": 512,
+            "loss": "BCEWithLogitsLoss",
+            "optimizer": "AdamW",
             "early_stopping": "验证集 accuracy 连续 2 轮无提升即停止",
         },
+        "environment": environment,
         "baseline_on_test": baseline_metrics,
         "finetuned_on_test": finetuned_metrics,
         "threshold_note": (
@@ -398,6 +459,13 @@ def main() -> None:
             f"{tuned_threshold:.4f}；AUC 不依赖阈值，可直接比较。"
         ),
         "training": training,
+        "limitations": [
+            "样本量较小（约数百条、测试集仅个位数问题），结论定位为探索性实验，不代表大规模生产验证",
+            "Accuracy 依赖分类阈值（在验证集上调优）；AUC 反映正负样本区分能力，不依赖阈值",
+            "Recall@1 / MRR 反映相关文档在候选排序中的位置；当每个问题只有少量正样本时候选池较小，指标容易饱和",
+            "测试集仅用于最终评估一次，不应基于测试集反复调参",
+            "重新训练前建议扩充独立标注样本并做多随机种子交叉验证",
+        ],
         "note": (
             "测试集仅用于最终评估，未参与调参。"
             + (

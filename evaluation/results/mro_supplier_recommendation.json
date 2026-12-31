@@ -1,0 +1,137 @@
+{
+  "experiment": "mro_supplier_recommendation",
+  "data_source": "synthetic",
+  "disclaimer": "本数据集由固定种子脚本合成，仅用于 MRO 供应商推荐算法与评测流程演示，不代表任何真实企业、真实供应商或真实成交记录。",
+  "data": {
+    "inquiry_count": 60,
+    "row_count": 241,
+    "supplier_count": 12,
+    "category_count": 6
+  },
+  "weights": {
+    "price": 0.3,
+    "delivery": 0.25,
+    "quality": 0.25,
+    "spec_match": 0.15,
+    "same_region": 0.05
+  },
+  "methods_implemented": [
+    "rule-weighted",
+    "price-only",
+    "quality-only"
+  ],
+  "methods_planned": [
+    {
+      "name": "learning-to-rank",
+      "status": "planned_not_implemented",
+      "reason": "需要真实历史询价-报价-成交日志；当前为合成数据，不训练线上 LTR 模型"
+    }
+  ],
+  "results": {
+    "rule-weighted": {
+      "label": "规则 + 加权评分（本实验实现）",
+      "inquiry_count": 60,
+      "metrics": {
+        "precision_at_1": 0.8833,
+        "precision_at_3": 0.5889,
+        "recall_at_3": 0.8833,
+        "ndcg_at_3": 0.8595,
+        "ndcg_at_5": 0.9113,
+        "selected_at_top1": 0.7167
+      }
+    },
+    "price-only": {
+      "label": "仅按最低价排序（基线）",
+      "inquiry_count": 60,
+      "metrics": {
+        "precision_at_1": 0.4833,
+        "precision_at_3": 0.4444,
+        "recall_at_3": 0.6667,
+        "ndcg_at_3": 0.5962,
+        "ndcg_at_5": 0.7453,
+        "selected_at_top1": 0.3167
+      }
+    },
+    "quality-only": {
+      "label": "仅按质量分排序（基线）",
+      "inquiry_count": 60,
+      "metrics": {
+        "precision_at_1": 0.6833,
+        "precision_at_3": 0.5611,
+        "recall_at_3": 0.8417,
+        "ndcg_at_3": 0.7121,
+        "ndcg_at_5": 0.7988,
+        "selected_at_top1": 0.2833
+      }
+    }
+  },
+  "samples": [
+    {
+      "inquiry": {
+        "inquiry_id": "INQ-0001",
+        "category": "液压油",
+        "spec": "抗磨液压油 L-HM46 18L",
+        "quantity": 8,
+        "region": "西北",
+        "required_delivery_days": 7
+      },
+      "recommendations": [
+        {
+          "supplier_id": 112,
+          "price": 167.65,
+          "delivery_days": 6,
+          "match_score": 0.798,
+          "recommendation_score": 0.9163
+        },
+        {
+          "supplier_id": 111,
+          "price": 173.3,
+          "delivery_days": 7,
+          "match_score": 0.888,
+          "recommendation_score": 0.9112
+        },
+        {
+          "supplier_id": 108,
+          "price": 163.5,
+          "delivery_days": 8,
+          "match_score": 0.766,
+          "recommendation_score": 0.8827
+        }
+      ]
+    },
+    {
+      "inquiry": {
+        "inquiry_id": "INQ-0002",
+        "category": "紧固件",
+        "spec": "高强度螺栓 M12×50 10.9级",
+        "quantity": 3979,
+        "region": "西南",
+        "required_delivery_days": 7
+      },
+      "recommendations": [
+        {
+          "supplier_id": 104,
+          "price": 1.0,
+          "delivery_days": 7,
+          "match_score": 0.941,
+          "recommendation_score": 0.9522
+        },
+        {
+          "supplier_id": 112,
+          "price": 1.0,
+          "delivery_days": 6,
+          "match_score": 0.891,
+          "recommendation_score": 0.9376
+        },
+        {
+          "supplier_id": 110,
+          "price": 1.0,
+          "delivery_days": 4,
+          "match_score": 0.763,
+          "recommendation_score": 0.9045
+        }
+      ]
+    }
+  ],
+  "note": "规则打分权重与数据生成隐藏效用相互独立配置，便于调整实验；指标仅说明规则实现在该合成数据上的排序合理性，不代表真实业务收益。"
+}

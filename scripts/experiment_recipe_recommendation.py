@@ -1,10 +1,10 @@
 """菜谱个性化推荐算法对比实验（模拟数据，仅验证算法实现）。
 
-两个版本：
-    1. content-based      基于内容推荐：TF-IDF + 余弦相似度，
-                          用户画像由喜欢的菜系/食材 + 浏览/训练期收藏构建。
-    2. item-cf            基于物品的协同过滤：由用户收藏共现计算物品相似度，
-                          用已收藏物品对候选菜谱加权打分。
+四个版本（统一由 src/services/recipe_recommendation.py 提供，与线上接口一致）：
+    1. content-based       基于内容推荐：TF-IDF + 余弦相似度
+    2. item-cf             基于物品的协同过滤：收藏共现计算物品相似度
+    3. semantic-embedding  基于 Embedding 的语义推荐：菜谱向量与兴趣向量余弦
+    4. hybrid              混合推荐：内容 + 语义 + 协同过滤归一化加权融合
 
 评估：留出法（每名用户最后 2 道收藏作为测试集），
       Precision@K、Recall@K、NDCG@K（K=3, 5）。
@@ -12,19 +12,30 @@
 重要声明：
     评测使用 scripts/build_recommendation_dataset.py 生成的【模拟】用户行为，
     指标仅用于验证算法实现与评测流程，不代表真实线上用户效果。
+    菜谱语义向量由 scripts/build_recipe_embeddings.py 调用 Embedding 模型生成。
 
 运行：
     uv run python scripts/build_recommendation_dataset.py
+    uv run python scripts/build_recipe_embeddings.py    # 向量文件已随仓库提供，仅需重建时运行
     uv run python scripts/experiment_recipe_recommendation.py
 """
 
 import argparse
 import json
 import math
-from collections import Counter, defaultdict
+import sys
 from pathlib import Path
 
 project_root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(project_root / "src"))
+
+from services.recipe_recommendation import (  # noqa: E402
+    ContentBasedRecommender,
+    HybridRecommender,
+    ItemBasedCFRecommender,
+    SemanticEmbeddingRecommender,
+)
+
 REC_DIR = project_root / "evaluation" / "recommendation"
 DEFAULT_OUTPUT = project_root / "evaluation" / "results" / "recipe_recommendation.json"
 
@@ -33,107 +44,12 @@ DISCLAIMER = (
     "不得将指标表述为真实线上用户效果。"
 )
 
-
-def recipe_tokens(recipe: dict) -> list[str]:
-    """把菜谱结构化为 TF-IDF 词项：菜系、食材、口味、菜名字符 unigram。"""
-    tokens = [f"菜系:{recipe['cuisine']}"]
-    tokens.extend(f"食材:{item}" for item in recipe["ingredients"])
-    tokens.extend(f"口味:{flavor}" for flavor in recipe["flavors"])
-    tokens.extend(f"菜名:{char}" for char in recipe["name"])
-    return tokens
-
-
-def l2_normalize(vector: dict[str, float]) -> dict[str, float]:
-    norm = math.sqrt(sum(value * value for value in vector.values()))
-    if norm == 0:
-        return {}
-    return {key: value / norm for key, value in vector.items()}
-
-
-class ContentBasedRecommender:
-    """基于内容的推荐：TF-IDF 向量化菜谱与用户兴趣，余弦相似度打分。"""
-
-    def __init__(self, recipes: list[dict]) -> None:
-        self.recipes = recipes
-        self.token_lists = {r["id"]: recipe_tokens(r) for r in recipes}
-        total = len(recipes)
-        document_frequency: Counter[str] = Counter()
-        for tokens in self.token_lists.values():
-            document_frequency.update(set(tokens))
-        self.idf = {
-            token: math.log((1 + total) / (1 + df)) + 1
-            for token, df in document_frequency.items()
-        }
-        self.recipe_vectors = {
-            recipe["id"]: self._vectorize(self.token_lists[recipe["id"]])
-            for recipe in recipes
-        }
-
-    def _vectorize(self, tokens: list[str]) -> dict[str, float]:
-        tf = Counter(tokens)
-        length = len(tokens) or 1
-        return l2_normalize(
-            {
-                token: (count / length) * self.idf.get(token, math.log(1 + len(self.recipes)) + 1)
-                for token, count in tf.items()
-            }
-        )
-
-    def build_user_profile(self, user: dict, train_favorites: list[str]) -> dict[str, float]:
-        tokens: list[str] = []
-        tokens.extend([f"菜系:{c}" for c in user["likes_cuisines"]] * 3)
-        tokens.extend([f"食材:{item}" for item in user["likes_ingredients"]] * 3)
-        for recipe_id in user["browse_history"]:
-            tokens.extend(self.token_lists[recipe_id])
-        for recipe_id in train_favorites:
-            tokens.extend(self.token_lists[recipe_id] * 2)
-        return self._vectorize(tokens)
-
-    def rank(self, user: dict, train_favorites: list[str], candidates: list[str]) -> list[str]:
-        profile = self.build_user_profile(user, train_favorites)
-        return sorted(
-            candidates,
-            key=lambda rid: sum(
-                weight * self.recipe_vectors[rid].get(token, 0.0)
-                for token, weight in profile.items()
-            ),
-            reverse=True,
-        )
-
-
-class ItemBasedCFRecommender:
-    """基于物品的协同过滤：收藏共现 -> 物品相似度 -> 加权打分。"""
-
-    def __init__(self, recipes: list[dict], user_favorites: dict[str, list[str]]) -> None:
-        self.recipe_ids = [r["id"] for r in recipes]
-        item_users: dict[str, set[str]] = defaultdict(set)
-        for user_id, favorites in user_favorites.items():
-            for recipe_id in favorites:
-                item_users[recipe_id].add(user_id)
-        self.item_users = item_users
-
-        cooccurrence: Counter[tuple[str, str]] = Counter()
-        for favorites in user_favorites.values():
-            for index, left in enumerate(favorites):
-                for right in favorites[index + 1 :]:
-                    cooccurrence[(left, right)] += 1
-                    cooccurrence[(right, left)] += 1
-
-        self.similarity: dict[tuple[str, str], float] = {}
-        for (left, right), count in cooccurrence.items():
-            denominator = math.sqrt(len(item_users[left]) * len(item_users[right]))
-            if denominator:
-                self.similarity[(left, right)] = count / denominator
-
-    def rank(self, user: dict, train_favorites: list[str], candidates: list[str]) -> list[str]:
-        def score(recipe_id: str) -> float:
-            return sum(
-                self.similarity.get((favorite, recipe_id), 0.0)
-                for favorite in train_favorites
-                if favorite != recipe_id
-            )
-
-        return sorted(candidates, key=score, reverse=True)
+STRATEGY_NAMES = {
+    "content-based": "基于内容推荐（TF-IDF）",
+    "item-cf": "基于物品协同过滤",
+    "semantic-embedding": "语义向量推荐（Embedding）",
+    "hybrid": "混合推荐（内容+语义+协同过滤）",
+}
 
 
 def precision_at_k(recommended: list[str], truth: set[str], k: int) -> float:
@@ -204,7 +120,6 @@ def evaluate_recommender(
 
 
 def render_markdown_table(results: dict[str, dict], k_values: tuple[int, ...]) -> str:
-    names = {"content-based": "基于内容推荐（TF-IDF）", "item-cf": "基于物品协同过滤"}
     lines = [
         "| 算法 | " + " | ".join(
             f"Precision@{k} | Recall@{k} | NDCG@{k}" for k in k_values
@@ -217,7 +132,7 @@ def render_markdown_table(results: dict[str, dict], k_values: tuple[int, ...]) -
             f"{m[f'precision_at_{k}']:.3f} | {m[f'recall_at_{k}']:.3f} | {m[f'ndcg_at_{k}']:.3f}"
             for k in k_values
         ]
-        lines.append(f"| {names.get(key, key)} | " + " | ".join(cells) + " |")
+        lines.append(f"| {STRATEGY_NAMES.get(key, key)} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -226,6 +141,12 @@ def main() -> None:
     parser.add_argument("--catalog", type=Path, default=REC_DIR / "recipes_catalog.json")
     parser.add_argument(
         "--users", type=Path, default=REC_DIR / "synthetic_user_behavior.json"
+    )
+    parser.add_argument(
+        "--embeddings",
+        type=Path,
+        default=REC_DIR / "recipe_embeddings.json",
+        help="菜谱语义向量文件（scripts/build_recipe_embeddings.py 生成）",
     )
     parser.add_argument("--holdout", type=int, default=2)
     parser.add_argument("--k-values", default="3,5")
@@ -236,6 +157,13 @@ def main() -> None:
     behavior = json.loads(args.users.read_text(encoding="utf-8"))
     if not behavior.get("synthetic"):
         parser.error("用户行为数据必须显式标注 synthetic=true，并说明数据来源")
+    if not args.embeddings.exists():
+        parser.error(
+            f"缺少菜谱向量文件 {args.embeddings}，请先运行 scripts/build_recipe_embeddings.py"
+        )
+    embeddings_payload = json.loads(args.embeddings.read_text(encoding="utf-8"))
+    embeddings = embeddings_payload["embeddings"]
+
     users = behavior["users"]
     holdout = args.holdout
     k_values = tuple(sorted(int(v) for v in args.k_values.split(",") if v.strip()))
@@ -248,6 +176,8 @@ def main() -> None:
     recommenders = {
         "content-based": ContentBasedRecommender(catalog),
         "item-cf": ItemBasedCFRecommender(catalog, user_favorites),
+        "semantic-embedding": SemanticEmbeddingRecommender(catalog, embeddings),
+        "hybrid": HybridRecommender(catalog, embeddings, user_favorites),
     }
     results = {
         key: evaluate_recommender(
@@ -271,13 +201,13 @@ def main() -> None:
                 "likes_cuisines": user["likes_cuisines"],
                 "likes_ingredients": user["likes_ingredients"],
                 "held_out_favorites": [by_id[rid] for rid in user["favorites"][-holdout:]],
-                "content_based_top5": [
-                    by_id[rid]
-                    for rid in results["content-based"]["per_user"][index]["top_5"]
-                ],
-                "item_cf_top5": [
-                    by_id[rid] for rid in results["item-cf"]["per_user"][index]["top_5"]
-                ],
+                **{
+                    f"{key}_top5": [
+                        by_id[rid]
+                        for rid in results[key]["per_user"][index]["top_5"]
+                    ]
+                    for key in results
+                },
             }
         )
 
@@ -290,6 +220,9 @@ def main() -> None:
         "holdout_per_user": holdout,
         "k_values": list(k_values),
         "filter_dislikes": True,
+        "embedding_model": embeddings_payload.get("model"),
+        "embedding_dimensions": embeddings_payload.get("dimensions"),
+        "methods": STRATEGY_NAMES,
         "results": results,
         "samples": samples,
     }
@@ -302,7 +235,9 @@ def main() -> None:
         "# 菜谱个性化推荐算法对比实验\n\n"
         f"> **数据声明**：{DISCLAIMER}\n\n"
         f"菜谱 {len(catalog)} 道，模拟用户 {len(users)} 名，"
-        f"留出法（每人最后 {holdout} 道收藏为测试集），统一过滤不喜欢食材。\n\n"
+        f"留出法（每人最后 {holdout} 道收藏为测试集），统一过滤不喜欢食材。"
+        f"语义向量模型：{embeddings_payload.get('model')}"
+        f"（{embeddings_payload.get('dimensions')} 维）。\n\n"
         + table
         + "\n"
     )
