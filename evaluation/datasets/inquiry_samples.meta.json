@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "disclaimer": "本数据集由固定种子脚本合成，仅用于 MRO 供应商推荐算法与评测流程演示，不代表任何真实企业、真实供应商或真实成交记录。",
+  "seed": 42,
+  "inquiry_count": 60,
+  "row_count": 241,
+  "supplier_count": 12,
+  "categories": [
+    "轴承",
+    "电机",
+    "阀门",
+    "紧固件",
+    "密封件",
+    "液压油"
+  ],
+  "hidden_utility_weights": {
+    "price": 0.2,
+    "delivery": 0.28,
+    "quality": 0.27,
+    "spec_match": 0.2,
+    "same_region": 0.05,
+    "gaussian_noise_std": 0.03
+  },
+  "label_rule": "每个询价内按 hidden_utility 排序：top1 selected=1；relevance_grade 依次为 3/2/1/0",
+  "generation_rule": "报价 = 品类基准价 × 供应商价格系数 × 数量折扣 × 随机扰动；交期 = 供应商基础交期 + 区域距离惩罚 + 扰动；规格匹配度为可观测随机值；隐藏效用仅用于生成标签，模型不可见。",
+  "note": "hidden_utility 列不写入 CSV，避免模型侧泄漏；仅用于生成 selected / relevance_grade。"
+}

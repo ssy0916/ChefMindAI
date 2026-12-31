@@ -1,0 +1,167 @@
+{
+  "experiment": "data_quality",
+  "summary": {
+    "total": 26,
+    "pass": 24,
+    "warn": 2,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "dataset": "retrieval_cases",
+      "check": "样本量",
+      "status": "pass",
+      "detail": "50 条问题"
+    },
+    {
+      "dataset": "retrieval_cases",
+      "check": "必填字段（question / relevant_sources）",
+      "status": "pass",
+      "detail": "全部非空"
+    },
+    {
+      "dataset": "retrieval_cases",
+      "check": "问题去重",
+      "status": "pass",
+      "detail": "无重复问题"
+    },
+    {
+      "dataset": "retrieval_cases",
+      "check": "来源标签分布",
+      "status": "pass",
+      "detail": "涉及 3 个来源；平均每题 1.06 个相关来源"
+    },
+    {
+      "dataset": "reranker_pairs",
+      "check": "样本量",
+      "status": "pass",
+      "detail": "256 条 Query-Document 样本"
+    },
+    {
+      "dataset": "reranker_pairs",
+      "check": "正负样本",
+      "status": "pass",
+      "detail": "正样本 106，负样本 150"
+    },
+    {
+      "dataset": "reranker_pairs",
+      "check": "样本类型",
+      "status": "pass",
+      "detail": "{'positive': 106, 'hard_negative': 100, 'random_negative': 50}"
+    },
+    {
+      "dataset": "reranker_pairs",
+      "check": "空文本",
+      "status": "pass",
+      "detail": "无空文本"
+    },
+    {
+      "dataset": "reranker_pairs",
+      "check": "Query-Document 去重",
+      "status": "warn",
+      "detail": "15 条重复"
+    },
+    {
+      "dataset": "reranker_pairs",
+      "check": "数据量提示",
+      "status": "warn",
+      "detail": "256 条，微调结论仅定位探索性实验"
+    },
+    {
+      "dataset": "recommendation",
+      "check": "菜谱目录",
+      "status": "pass",
+      "detail": "28 道菜"
+    },
+    {
+      "dataset": "recommendation",
+      "check": "菜谱 ID 唯一性",
+      "status": "pass",
+      "detail": "全部唯一"
+    },
+    {
+      "dataset": "recommendation",
+      "check": "模拟数据声明",
+      "status": "pass",
+      "detail": "synthetic=True"
+    },
+    {
+      "dataset": "recommendation",
+      "check": "收藏/浏览引用完整性",
+      "status": "pass",
+      "detail": "全部引用有效菜谱"
+    },
+    {
+      "dataset": "recommendation",
+      "check": "用户收藏去重",
+      "status": "pass",
+      "detail": "无重复收藏"
+    },
+    {
+      "dataset": "recommendation",
+      "check": "菜谱向量覆盖与维度",
+      "status": "pass",
+      "detail": "模型 text-embedding-v4，缺失 0 道；维度 [1024]"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "样本量",
+      "status": "pass",
+      "detail": "241 条报价记录"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "合成数据声明",
+      "status": "pass",
+      "detail": "meta.synthetic=True"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "字段完整性",
+      "status": "pass",
+      "detail": "所需字段齐全"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "空值",
+      "status": "pass",
+      "detail": "无空值"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "询价-供应商唯一性",
+      "status": "pass",
+      "detail": "无重复记录"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "每条询价恰有一个 selected=1",
+      "status": "pass",
+      "detail": "60 条询价均满足"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "相关性等级范围 [0,3]",
+      "status": "pass",
+      "detail": "全部在范围内"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "价格为正",
+      "status": "pass",
+      "detail": "全部为正"
+    },
+    {
+      "dataset": "mro_inquiry_samples",
+      "check": "标签泄漏字段检查",
+      "status": "pass",
+      "detail": "CSV 不含 hidden_utility 列"
+    },
+    {
+      "dataset": "cleaned_inquiry_samples",
+      "check": "清洗输出存在",
+      "status": "pass",
+      "detail": "241 行"
+    }
+  ]
+}
