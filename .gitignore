@@ -15,6 +15,6 @@ resources/
 .langgraph_api/
 
 # Local training artifacts & editor settings
-models/
+/models/
 .vscode/
 .workbuddy/
